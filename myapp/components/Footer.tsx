@@ -88,29 +88,29 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2.5 text-sm text-gray-300">
               <li>
-                <a href="#" className="hover:text-white flex items-center gap-1.5 transition-colors">
+                <Link href="/" className="hover:text-white flex items-center gap-1.5 transition-colors">
                   <ArrowRight className="w-3.5 h-3.5 text-[#E5B83F]" /> হোম
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#shop" className="hover:text-white flex items-center gap-1.5 transition-colors">
+                <Link href="/shop" className="hover:text-white flex items-center gap-1.5 transition-colors">
                   <ArrowRight className="w-3.5 h-3.5 text-[#E5B83F]" /> শপ কালেকশন
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#categories" className="hover:text-white flex items-center gap-1.5 transition-colors">
+                <Link href="/categories" className="hover:text-white flex items-center gap-1.5 transition-colors">
                   <ArrowRight className="w-3.5 h-3.5 text-[#E5B83F]" /> ক্যাটাগরিসমূহ
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#why-us" className="hover:text-white flex items-center gap-1.5 transition-colors">
+                <Link href="/#why-us" className="hover:text-white flex items-center gap-1.5 transition-colors">
                   <ArrowRight className="w-3.5 h-3.5 text-[#E5B83F]" /> কেন গ্রামবাংলা
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#reviews" className="hover:text-white flex items-center gap-1.5 transition-colors">
+                <Link href="/#reviews" className="hover:text-white flex items-center gap-1.5 transition-colors">
                   <ArrowRight className="w-3.5 h-3.5 text-[#E5B83F]" /> গ্রাহক রিভিউ
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
@@ -122,29 +122,29 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2.5 text-sm text-gray-300">
               <li>
-                <a href="#shop" className="hover:text-white flex items-center gap-1.5 transition-colors">
+                <Link href="/shop?category=mustard-oil" className="hover:text-white flex items-center gap-1.5 transition-colors">
                   <ArrowRight className="w-3.5 h-3.5 text-[#E5B83F]" /> খাঁটি সরিষার তেল
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#shop" className="hover:text-white flex items-center gap-1.5 transition-colors">
+                <Link href="/shop?category=ghee" className="hover:text-white flex items-center gap-1.5 transition-colors">
                   <ArrowRight className="w-3.5 h-3.5 text-[#E5B83F]" /> পাবনার গাওয়া ঘি
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#shop" className="hover:text-white flex items-center gap-1.5 transition-colors">
+                <Link href="/shop?category=honey" className="hover:text-white flex items-center gap-1.5 transition-colors">
                   <ArrowRight className="w-3.5 h-3.5 text-[#E5B83F]" /> সুন্দরবনের কাঁচা মধু
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#shop" className="hover:text-white flex items-center gap-1.5 transition-colors">
+                <Link href="/shop?category=rice" className="hover:text-white flex items-center gap-1.5 transition-colors">
                   <ArrowRight className="w-3.5 h-3.5 text-[#E5B83F]" /> সুগন্ধি কালোজিরা চাল
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#shop" className="hover:text-white flex items-center gap-1.5 transition-colors">
+                <Link href="/shop?category=spices" className="hover:text-white flex items-center gap-1.5 transition-colors">
                   <ArrowRight className="w-3.5 h-3.5 text-[#E5B83F]" /> অর্গানিক ডাল ও শস্য
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

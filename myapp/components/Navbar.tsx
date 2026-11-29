@@ -113,13 +113,13 @@ export default function Navbar() {
             {/* Desktop Navigation Links */}
             <div className="hidden lg:flex items-center gap-7">
               {navLinks.map((link) => (
-                <a
+                <Link
                   key={link.name}
                   href={link.href}
                   className="text-sm font-semibold text-[#252B25] hover:text-[#244C32] transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-[#E5B83F] hover:after:w-full after:transition-all after:duration-300"
                 >
                   {link.name}
-                </a>
+                </Link>
               ))}
             </div>
 
@@ -201,14 +201,14 @@ export default function Navbar() {
           <div className="lg:hidden bg-[#FAF8F0] border-t border-[#244C32]/10 px-4 pt-3 pb-6 shadow-xl animate-fadeIn">
             <div className="space-y-1 py-2">
               {navLinks.map((link) => (
-                <a
+                <Link
                   key={link.name}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
                   className="block px-3 py-2.5 rounded-xl text-base font-semibold text-[#252B25] hover:bg-[#244C32]/10 hover:text-[#244C32] transition-colors"
                 >
                   {link.name}
-                </a>
+                </Link>
               ))}
             </div>
 
