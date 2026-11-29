@@ -2,11 +2,13 @@ import { Request, Response } from 'express';
 import { db } from '../storage/db.js';
 
 // GET /api/dashboard/stats (Admin)
-export const getDashboardStats = (_req: Request, res: Response) => {
+export const getDashboardStats = async (_req: Request, res: Response) => {
   try {
-    const orders = db.orders.getAll();
-    const products = db.products.getAll();
-    const customers = db.customers.getAll();
+    const [orders, products, customers] = await Promise.all([
+      db.orders.getAll(),
+      db.products.getAll(),
+      db.customers.getAll(),
+    ]);
 
     const validOrders = orders.filter((o) => o.status !== 'Cancelled');
     const totalRevenue = validOrders.reduce((sum, o) => sum + o.total, 0);

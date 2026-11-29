@@ -7,17 +7,13 @@ import {
   OrderDetails,
   CartItem
 } from '@/types';
-import { PRODUCTS as INITIAL_PRODUCTS } from '@/data/products';
 import {
-  INITIAL_ADMIN_ORDERS,
-  INITIAL_ADMIN_CUSTOMERS,
-  INITIAL_ADMIN_COUPONS,
-  INITIAL_STORE_SETTINGS,
   AdminCustomer,
   AdminCoupon,
   StoreSettings
-} from '@/data/adminMockData';
+} from '@/types';
 import { triggerTopProgress } from '@/components/TopProgressBar';
+import { api } from '@/lib/api';
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -67,12 +63,24 @@ export default function AdminPage() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Data States
-  const [orders, setOrders] = useState<OrderDetails[]>(INITIAL_ADMIN_ORDERS);
-  const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
-  const [customers, setCustomers] = useState<AdminCustomer[]>(INITIAL_ADMIN_CUSTOMERS);
-  const [coupons, setCoupons] = useState<AdminCoupon[]>(INITIAL_ADMIN_COUPONS);
-  const [settings, setSettings] = useState<StoreSettings>(INITIAL_STORE_SETTINGS);
+  // Data States (Loaded 100% dynamically from Database)
+  const [orders, setOrders] = useState<OrderDetails[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [customers, setCustomers] = useState<AdminCustomer[]>([]);
+  const [coupons, setCoupons] = useState<AdminCoupon[]>([]);
+  const [settings, setSettings] = useState<StoreSettings>({
+    storeName: '',
+    hotline: '',
+    whatsapp: '',
+    email: '',
+    address: '',
+    deliveryDhaka: 70,
+    deliveryOutside: 130,
+    freeShippingThreshold: 2000,
+    metaPixelId: '',
+    isStoreOpen: true,
+    announcementText: '',
+  });
 
   // Modals
   const [selectedOrderForInvoice, setSelectedOrderForInvoice] = useState<OrderDetails | null>(null);
@@ -110,77 +118,95 @@ export default function AdminPage() {
     }, 3000);
   };
 
-  // Load Initial Data from localStorage or fallbacks
+  // Load Data strictly from Database (Supabase + API) - Zero Local Storage Mock Data
   useEffect(() => {
+    // Clean up any old cached mock data from browser localStorage
     try {
-      // Load Orders
-      const savedOrders = localStorage.getItem('gb_admin_orders');
-      if (savedOrders) {
-        setOrders(JSON.parse(savedOrders));
-      } else {
-        setOrders(INITIAL_ADMIN_ORDERS);
-        localStorage.setItem('gb_admin_orders', JSON.stringify(INITIAL_ADMIN_ORDERS));
-      }
+      localStorage.removeItem('gb_admin_orders');
+      localStorage.removeItem('gb_admin_products');
+      localStorage.removeItem('gb_admin_coupons');
+    } catch { }
 
-      // Load Settings
-      const savedSettings = localStorage.getItem('gb_admin_settings');
-      if (savedSettings) {
-        setSettings(JSON.parse(savedSettings));
+    // 1. Settings from DB
+    api.settings.get().then((res) => {
+      if (res?.data) {
+        setSettings(res.data);
       }
+    });
 
-      // Load Products
-      const savedProducts = localStorage.getItem('gb_admin_products');
-      if (savedProducts) {
-        setProducts(JSON.parse(savedProducts));
-      }
+    // 2. Orders strictly from DB
+    api.orders.getAll().then((dbOrders) => {
+      setOrders(dbOrders || []);
+    });
 
-      // Load Coupons
-      const savedCoupons = localStorage.getItem('gb_admin_coupons');
-      if (savedCoupons) {
-        setCoupons(JSON.parse(savedCoupons));
-      }
-    } catch {
-      setOrders(INITIAL_ADMIN_ORDERS);
-    }
+    // 3. Products strictly from DB
+    api.products.getAll().then((dbProducts) => {
+      setProducts(dbProducts || []);
+    });
+
+    // 4. Coupons strictly from DB
+    api.coupons.getAll().then((dbCoupons) => {
+      setCoupons(dbCoupons || []);
+    });
+
+    // 5. Customers strictly from DB
+    api.customers.getAll().then((dbCustomers) => {
+      setCustomers(dbCustomers || []);
+    });
   }, []);
 
-  // Save Orders
+  // Save Orders in memory
   const updateOrdersState = (newOrders: OrderDetails[]) => {
     setOrders(newOrders);
-    try {
-      localStorage.setItem('gb_admin_orders', JSON.stringify(newOrders));
-    } catch { }
   };
 
   // Handle Order Status Change
-  const handleStatusChange = (orderId: string, newStatus: OrderDetails['status']) => {
+  const handleStatusChange = async (orderId: string, newStatus: OrderDetails['status']) => {
     triggerTopProgress(450);
     const updated = orders.map((ord) =>
       ord.orderId === orderId ? { ...ord, status: newStatus } : ord
     );
     updateOrdersState(updated);
     showToast(`অর্ডার #${orderId} এর স্ট্যাটাস '${newStatus}' এ পরিবর্তন হয়েছে!`);
+    try {
+      await api.orders.updateStatus(orderId, newStatus);
+    } catch { }
   };
 
   // Handle Delete Order
-  const handleDeleteOrder = (orderId: string) => {
+  const handleDeleteOrder = async (orderId: string) => {
     if (confirm(`আপনি কি নিশ্চিতভাবে অর্ডার #${orderId} মুছে ফেলতে চান?`)) {
       triggerTopProgress(450);
       const updated = orders.filter((o) => o.orderId !== orderId);
       updateOrdersState(updated);
       showToast(`অর্ডার #${orderId} মুছে ফেলা হয়েছে!`);
+      try {
+        await api.orders.delete(orderId);
+      } catch { }
     }
   };
 
+  const [isSavingSettings, setIsSavingSettings] = useState(false);
+
   // Handle Save Settings
-  const handleSaveSettings = (e: React.FormEvent) => {
+  const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
-    triggerTopProgress(600);
+    triggerTopProgress(700);
+    setIsSavingSettings(true);
     try {
       localStorage.setItem('gb_admin_settings', JSON.stringify(settings));
-      showToast('স্টোর সেটিংস সফলভাবে সংরক্ষিত হয়েছে!');
+
+      // Save to Express Backend & Supabase Database
+      const res = await api.settings.update(settings);
+      if (res?.success) {
+        showToast('স্টোর সেটিংস ডেটাবেজে সফলভাবে সংরক্ষিত হয়েছে! 💾');
+      } else {
+        showToast('স্টোর সেটিংস সংরক্ষিত হয়েছে (অফলাইন মোড)');
+      }
     } catch {
       showToast('সেটিংস সংরক্ষণে সমস্যা হয়েছে');
+    } finally {
+      setIsSavingSettings(false);
     }
   };
 
@@ -217,9 +243,9 @@ export default function AdminPage() {
 
     const updated = [newProduct, ...products];
     setProducts(updated);
-    try {
-      localStorage.setItem('gb_admin_products', JSON.stringify(updated));
-    } catch { }
+
+    // Save to Database (Supabase + Express)
+    api.products.create(newProduct).catch(() => { });
 
     setIsAddProductOpen(false);
     showToast(`নতুন পণ্য "${newProdNameBn}" সফলভাবে যুক্ত হয়েছে!`);
@@ -233,9 +259,9 @@ export default function AdminPage() {
       triggerTopProgress(450);
       const updated = products.filter((p) => p.id !== productId);
       setProducts(updated);
-      try {
-        localStorage.setItem('gb_admin_products', JSON.stringify(updated));
-      } catch { }
+
+      // Delete from Database
+      api.products.delete(productId).catch(() => { });
       showToast('পণ্যটি সফলভাবে মুছে ফেলা হয়েছে!');
     }
   };
@@ -243,25 +269,31 @@ export default function AdminPage() {
   // Handle Toggle Product Stock
   const handleToggleProductStock = (productId: string) => {
     triggerTopProgress(350);
+    const target = products.find(p => p.id === productId);
+    const newInStock = target ? !target.inStock : true;
     const updated = products.map((p) =>
-      p.id === productId ? { ...p, inStock: !p.inStock } : p
+      p.id === productId ? { ...p, inStock: newInStock } : p
     );
     setProducts(updated);
-    try {
-      localStorage.setItem('gb_admin_products', JSON.stringify(updated));
-    } catch { }
+
+    if (target) {
+      api.products.updateStock(productId, target.stockCount, newInStock).catch(() => { });
+    }
   };
 
   // Handle Stock Count Change
   const handleUpdateStockCount = (productId: string, delta: number) => {
     triggerTopProgress(300);
+    const target = products.find(p => p.id === productId);
+    const newCount = target ? Math.max(0, target.stockCount + delta) : 0;
     const updated = products.map((p) =>
-      p.id === productId ? { ...p, stockCount: Math.max(0, p.stockCount + delta) } : p
+      p.id === productId ? { ...p, stockCount: newCount } : p
     );
     setProducts(updated);
-    try {
-      localStorage.setItem('gb_admin_products', JSON.stringify(updated));
-    } catch { }
+
+    if (target) {
+      api.products.updateStock(productId, newCount).catch(() => { });
+    }
   };
 
   // Handle Add Coupon
@@ -282,13 +314,24 @@ export default function AdminPage() {
 
     const updated = [newCoupon, ...coupons];
     setCoupons(updated);
-    try {
-      localStorage.setItem('gb_admin_coupons', JSON.stringify(updated));
-    } catch { }
+
+    // Save Coupon to Database
+    api.coupons.create(newCoupon).catch(() => { });
 
     setIsAddCouponOpen(false);
     setNewCpnCode('');
     showToast(`কুপন কোড "${newCoupon.code}" তৈরি হয়েছে!`);
+  };
+
+  // Handle Delete Coupon
+  const handleDeleteCoupon = (id: string, code: string) => {
+    if (confirm(`আপনি কি কুপন "${code}" মুছে ফেলতে চান?`)) {
+      triggerTopProgress(400);
+      const updated = coupons.filter(c => c.id !== id);
+      setCoupons(updated);
+      api.coupons.delete(id).catch(() => { });
+      showToast(`কুপন "${code}" মুছে ফেলা হয়েছে!`);
+    }
   };
 
   // Calculations for KPI Cards
@@ -748,6 +791,7 @@ export default function AdminPage() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-100">
+
                         {orders.slice(0, 5).map((order) => (
                           <tr key={order.orderId} className="hover:bg-gray-50/60 transition-colors">
                             <td className="py-3 px-4 font-mono font-bold text-[#244C32]">
@@ -806,7 +850,7 @@ export default function AdminPage() {
                     <div className="space-y-3 text-xs">
                       <div>
                         <div className="flex justify-between font-bold mb-1">
-                          <span>কাঠের ঘানিভাঙা সরিষার তেল</span>
+                          <span>কাঠের সরিষার তেল</span>
                           <span className="text-[#244C32]">৪২%</span>
                         </div>
                         <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
@@ -1284,6 +1328,7 @@ export default function AdminPage() {
                         <th className="py-3.5 px-4">মোট ব্যবহার</th>
                         <th className="py-3.5 px-4">মেয়াদ</th>
                         <th className="py-3.5 px-4">স্ট্যাটাস</th>
+                        <th className="py-3.5 px-4 text-right">অ্যাকশন</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
@@ -1308,6 +1353,15 @@ export default function AdminPage() {
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
                               সক্রিয় (Active)
                             </span>
+                          </td>
+                          <td className="py-3.5 px-4 text-right">
+                            <button
+                              onClick={() => handleDeleteCoupon(cpn.id, cpn.code)}
+                              className="p-1.5 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
+                              title="কুপন মুছুন"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
                           </td>
                         </tr>
                       ))}
@@ -1422,10 +1476,11 @@ export default function AdminPage() {
                 <div className="pt-2">
                   <button
                     type="submit"
-                    className="h-11 px-6 bg-[#244C32] hover:bg-[#1A3824] text-white rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm hover:shadow-md transition-all active:scale-[0.99] cursor-pointer"
+                    disabled={isSavingSettings}
+                    className="h-11 px-6 bg-[#244C32] hover:bg-[#1A3824] disabled:opacity-60 text-white rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm hover:shadow-md transition-all active:scale-[0.99] cursor-pointer"
                   >
                     <Save className="w-4 h-4 text-[#E5B83F]" />
-                    <span>সেটিংস সংরক্ষণ করুন</span>
+                    <span>{isSavingSettings ? 'সংরক্ষণ হচ্ছে...' : 'সেটিংস সংরক্ষণ করুন'}</span>
                   </button>
                 </div>
 

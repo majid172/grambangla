@@ -1,8 +1,8 @@
 import { db } from '../storage/db.js';
 // GET /api/categories
-export const getCategories = (_req, res) => {
+export const getCategories = async (_req, res) => {
     try {
-        const categories = db.categories.getAll();
+        const categories = await db.categories.getAll();
         res.json({ success: true, count: categories.length, data: categories });
     }
     catch (error) {
@@ -10,14 +10,15 @@ export const getCategories = (_req, res) => {
     }
 };
 // GET /api/categories/:slug
-export const getCategoryBySlug = (req, res) => {
+export const getCategoryBySlug = async (req, res) => {
     try {
         const { slug } = req.params;
-        const category = db.categories.getBySlug(slug);
+        const category = await db.categories.getBySlug(slug);
         if (!category) {
             return res.status(404).json({ success: false, message: 'Category not found' });
         }
-        const products = db.products.getAll().filter((p) => p.category === slug);
+        const allProducts = await db.products.getAll();
+        const products = allProducts.filter((p) => p.category === slug);
         res.json({
             success: true,
             data: {

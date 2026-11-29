@@ -69,4 +69,57 @@ export interface OrderDetails {
   total: number;
   status: 'Pending' | 'Confirmed' | 'Processing' | 'Delivered' | 'Cancelled';
   orderDate: string;
+  notes?: string;
+}
+
+export interface AdminCustomer {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  city: string;
+  address: string;
+  totalOrders: number;
+  totalSpent: number;
+  lastOrderDate: string;
+}
+
+export interface AdminCoupon {
+  id: string;
+  code: string;
+  discountPercent: number;
+  minOrderAmount: number;
+  usageCount: number;
+  isActive: boolean;
+  expiryDate: string;
+}
+
+export interface StoreSettings {
+  storeName: string;
+  hotline: string;
+  whatsapp: string;
+  email: string;
+  address: string;
+  deliveryDhaka: number;
+  deliveryOutside: number;
+  freeShippingThreshold: number;
+  metaPixelId: string;
+  isStoreOpen: boolean;
+  announcementText: string;
+}
+
+export interface ContactMessage {
+  id: string;
+  name: string;
+  phone: string;
+  email?: string;
+  subject: string;
+  message: string;
+  createdAt?: string;
+}
+
+export interface NewsletterSubscriber {
+  id: string;
+  email: string;
+  subscribedAt?: string;
 }

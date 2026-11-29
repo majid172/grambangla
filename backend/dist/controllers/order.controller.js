@@ -1,8 +1,8 @@
 import { db } from '../storage/db.js';
 // GET /api/orders (Admin)
-export const getOrders = (req, res) => {
+export const getOrders = async (req, res) => {
     try {
-        let orders = db.orders.getAll();
+        let orders = await db.orders.getAll();
         const { status, search } = req.query;
         if (status && status !== 'all') {
             orders = orders.filter((o) => o.status === status);
@@ -21,10 +21,10 @@ export const getOrders = (req, res) => {
     }
 };
 // GET /api/orders/:orderId
-export const getOrderById = (req, res) => {
+export const getOrderById = async (req, res) => {
     try {
         const { orderId } = req.params;
-        const order = db.orders.getById(orderId);
+        const order = await db.orders.getById(orderId);
         if (!order) {
             return res.status(404).json({ success: false, message: 'Order not found' });
         }
@@ -35,54 +35,57 @@ export const getOrderById = (req, res) => {
     }
 };
 // POST /api/orders (Customer checkout)
-export const createOrder = (req, res) => {
+export const createOrder = async (req, res) => {
     try {
         const { customerName, phone, email, address, city, deliveryMethod, paymentMethod, items, couponCode, notes, } = req.body;
         if (!customerName || !phone || !address || !items || !Array.isArray(items) || items.length === 0) {
             return res.status(400).json({
                 success: false,
-                message: 'Name, phone, address and at least one item are required',
+                message: 'Customer name, phone, address and at least one item are required',
             });
         }
-        const settings = db.settings.get();
-        // Calculate subtotal from products in database for security
+        const allProducts = await db.products.getAll();
+        const storeSettings = await db.settings.get();
         let subtotal = 0;
-        const processedItems = items.map((it) => {
-            const prod = db.products.getById(it.product?.id || it.productId);
-            const price = prod ? prod.price : Number(it.price || it.product?.price || 0);
-            const qty = Number(it.quantity || 1);
-            subtotal += price * qty;
-            return {
-                product: prod || it.product,
+        const orderItems = [];
+        for (const item of items) {
+            const product = allProducts.find((p) => p.id === item.productId || p.slug === item.productId);
+            if (!product) {
+                return res.status(404).json({
+                    success: false,
+                    message: `Product not found: ${item.productId}`,
+                });
+            }
+            const qty = Math.max(1, Number(item.quantity) || 1);
+            subtotal += product.price * qty;
+            orderItems.push({
+                product,
                 quantity: qty,
-            };
-        });
-        // Check discount
+            });
+        }
+        const isDhaka = city && city.includes('ঢাকা');
+        const deliveryDhaka = storeSettings?.deliveryDhaka ?? 70;
+        const deliveryOutside = storeSettings?.deliveryOutside ?? 130;
+        const threshold = storeSettings?.freeShippingThreshold ?? 2000;
+        const deliveryFee = subtotal >= threshold ? 0 : isDhaka ? deliveryDhaka : deliveryOutside;
         let discount = 0;
         if (couponCode) {
-            const coupon = db.coupons.getByCode(couponCode);
+            const coupon = await db.coupons.getByCode(couponCode);
             if (coupon && subtotal >= coupon.minOrderAmount) {
                 discount = Math.round((subtotal * coupon.discountPercent) / 100);
-                coupon.usageCount += 1;
             }
         }
-        // Determine delivery fee
-        const isDhaka = city?.toLowerCase().includes('dhaka') || city?.includes('ঢাকা');
-        const isFree = subtotal >= settings.freeShippingThreshold;
-        const deliveryFee = isFree ? 0 : isDhaka ? settings.deliveryDhaka : settings.deliveryOutside;
-        const total = subtotal - discount + deliveryFee;
-        const randomNum = Math.floor(1000 + Math.random() * 9000);
-        const orderId = `GB-2026-${randomNum}`;
+        const total = subtotal + deliveryFee - discount;
         const newOrder = {
-            orderId,
+            orderId: `GB-2026-${Math.floor(1000 + Math.random() * 9000)}`,
             customerName,
             phone,
-            email: email || 'N/A',
+            email: email || '',
             address,
             city: city || (isDhaka ? 'ঢাকা মেট্রো' : 'ঢাকার বাইরে'),
             deliveryMethod: deliveryMethod || 'regular',
             paymentMethod: paymentMethod || 'cod',
-            items: processedItems,
+            items: orderItems,
             subtotal,
             deliveryFee,
             discount,
@@ -93,13 +96,13 @@ export const createOrder = (req, res) => {
                 month: 'long',
                 year: 'numeric',
             }),
-            notes,
+            notes: notes || undefined,
         };
-        const saved = db.orders.create(newOrder);
+        const saved = await db.orders.create(newOrder);
         res.status(201).json({
             success: true,
-            message: 'Order placed successfully',
-            data: saved,
+            message: 'Order created successfully!',
+            data: saved || newOrder,
         });
     }
     catch (error) {
@@ -107,14 +110,11 @@ export const createOrder = (req, res) => {
     }
 };
 // PATCH /api/orders/:orderId/status (Admin)
-export const updateOrderStatus = (req, res) => {
+export const updateOrderStatus = async (req, res) => {
     try {
         const { orderId } = req.params;
         const { status } = req.body;
-        if (!['Pending', 'Confirmed', 'Processing', 'Delivered', 'Cancelled'].includes(status)) {
-            return res.status(400).json({ success: false, message: 'Invalid status' });
-        }
-        const updated = db.orders.updateStatus(orderId, status);
+        const updated = await db.orders.updateStatus(orderId, status);
         if (!updated) {
             return res.status(404).json({ success: false, message: 'Order not found' });
         }
@@ -125,10 +125,10 @@ export const updateOrderStatus = (req, res) => {
     }
 };
 // DELETE /api/orders/:orderId (Admin)
-export const deleteOrder = (req, res) => {
+export const deleteOrder = async (req, res) => {
     try {
         const { orderId } = req.params;
-        const deleted = db.orders.delete(orderId);
+        const deleted = await db.orders.delete(orderId);
         if (!deleted) {
             return res.status(404).json({ success: false, message: 'Order not found' });
         }

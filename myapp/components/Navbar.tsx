@@ -1,8 +1,9 @@
-﻿'use client';
+'use client';
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
+import { useSettings } from '@/context/SettingsContext';
 import {
   Search,
   ShoppingBag,
@@ -19,6 +20,7 @@ import {
 } from 'lucide-react';
 
 export default function Navbar() {
+  const { settings } = useSettings();
   const {
     cartCount,
     wishlistCount,
@@ -59,7 +61,7 @@ export default function Navbar() {
             <span className="inline-flex items-center gap-1 bg-[#E5B83F] text-[#244C32] px-2 py-0.5 rounded-full text-[11px] font-bold">
               <Sparkles className="w-3 h-3" /> অফার
             </span>
-            <span>কুপন <strong className="text-[#E5B83F] tracking-wide">GRAMBANGLA10</strong> দিয়ে পান যেকোনো অর্ডারে ১০% ছাড়!</span>
+            <span>{settings.announcementText || 'কুপন GRAMBANGLA10 দিয়ে পান যেকোনো অর্ডারে ১০% ছাড়!'}</span>
           </div>
 
           <div className="hidden md:flex items-center gap-5 text-gray-200">
@@ -70,10 +72,10 @@ export default function Navbar() {
               <ShieldCheck className="w-3.5 h-3.5 text-[#E5B83F]" /> ১০০% খাঁটি পণ্যের নিশ্চয়তা
             </span>
             <a
-              href="tel:+8801312617206"
+              href={`tel:${settings.hotline || '01700-123456'}`}
               className="flex items-center gap-1.5 font-semibold text-[#E5B83F] hover:underline"
             >
-              <PhoneCall className="w-3.5 h-3.5" /> 01312617206
+              <PhoneCall className="w-3.5 h-3.5" /> {settings.hotline || '01700-123456'}
             </a>
           </div>
         </div>

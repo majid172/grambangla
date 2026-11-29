@@ -1,5 +1,6 @@
-﻿import { Product, Category, OrderDetails } from '@/types';
-import { PRODUCTS, CATEGORIES } from '@/data/products';
+import { Product, Category, OrderDetails } from '@/types';
+import { supabase } from '@/lib/supabase';
+import { AdminCoupon, AdminCustomer, StoreSettings } from '@/types';
 
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
@@ -18,49 +19,156 @@ async function fetchJson<T>(url: string, options?: RequestInit): Promise<T | nul
     }
 
     return await res.json();
-  } catch (err) {
-    console.warn(`[গ্রামবাংলা API] Could not connect to Express backend at ${url}. Falling back to local data.`);
+  } catch {
     return null;
   }
 }
 
+// Helper to map Supabase snake_case product row to Frontend camelCase Product
+function mapSupabaseProduct(p: any): Product {
+  return {
+    id: p.id,
+    slug: p.slug,
+    nameBn: p.name_bn,
+    nameEn: p.name_en || p.name_bn,
+    category: p.category,
+    categoryNameBn: p.category_name_bn || 'অর্গানিক খাবার',
+    shortDescBn: p.short_desc_bn || '',
+    fullDescBn: p.full_desc_bn || '',
+    price: Number(p.price),
+    originalPrice: p.original_price ? Number(p.original_price) : undefined,
+    discountPercent: p.discount_percent || 0,
+    unit: p.unit || 'প্যাক',
+    inStock: Boolean(p.in_stock),
+    stockCount: p.stock_count ?? 50,
+    rating: Number(p.rating || 5.0),
+    reviewCount: p.review_count || 1,
+    featured: Boolean(p.featured),
+    isBestseller: Boolean(p.is_bestseller),
+    organicCertified: Boolean(p.organic_certified),
+    image: p.image,
+    gallery: Array.isArray(p.gallery) ? p.gallery : (typeof p.gallery === 'string' ? JSON.parse(p.gallery || '[]') : [p.image]),
+    badge: p.badge || undefined,
+    sourceLocation: p.source_location || 'বাংলাদেশ',
+    nutritionalHighlights: Array.isArray(p.nutritional_highlights)
+      ? p.nutritional_highlights
+      : (typeof p.nutritional_highlights === 'string' ? JSON.parse(p.nutritional_highlights || '[]') : []),
+  };
+}
+
 export const api = {
-  // Products
+  // ==========================================
+  // PRODUCTS (100% DATABASE DRIVEN)
+  // ==========================================
   products: {
-    getAll: async (query?: { category?: string; search?: string; sort?: string }) => {
-      const params = new URLSearchParams();
-      if (query?.category && query.category !== 'all') params.set('category', query.category);
-      if (query?.search) params.set('search', query.search);
-      if (query?.sort) params.set('sort', query.sort);
+    getAll: async (query?: { category?: string; search?: string; sort?: string }): Promise<Product[]> => {
+      // 1. Direct Supabase Query
+      try {
+        let builder = supabase.from('products').select('*');
+        if (query?.category && query.category !== 'all') {
+          builder = builder.eq('category', query.category);
+        }
+        if (query?.search) {
+          builder = builder.or(`name_bn.ilike.%${query.search}%,name_en.ilike.%${query.search}%,slug.ilike.%${query.search}%`);
+        }
 
-      const queryString = params.toString() ? `?${params.toString()}` : '';
-      const response = await fetchJson<{ success: boolean; data: Product[] }>(
-        `${API_BASE_URL}/products${queryString}`
-      );
+        const { data, error } = await builder;
+        if (!error && data && data.length > 0) {
+          let list = data.map(mapSupabaseProduct);
+          if (query?.sort === 'price-low') list.sort((a, b) => a.price - b.price);
+          else if (query?.sort === 'price-high') list.sort((a, b) => b.price - a.price);
+          else if (query?.sort === 'rating') list.sort((a, b) => b.rating - a.rating);
+          return list;
+        }
+      } catch (err) {
+        console.warn('Supabase products fetch:', err);
+      }
 
-      return response?.data || PRODUCTS;
+      // 2. Express Backend Query
+      const queryString = query ? `?${new URLSearchParams(query as any).toString()}` : '';
+      const response = await fetchJson<{ success: boolean; data: Product[] }>(`${API_BASE_URL}/products${queryString}`);
+      if (response?.data && response.data.length > 0) return response.data;
+
+      return [];
     },
 
-    getBySlugOrId: async (slugOrId: string) => {
+    getBySlugOrId: async (slugOrId: string): Promise<{ data: Product; related: Product[] } | null> => {
+      // 1. Direct Supabase Query
+      try {
+        const { data, error } = await supabase
+          .from('products')
+          .select('*')
+          .or(`slug.eq.${slugOrId},id.eq.${slugOrId}`)
+          .limit(1)
+          .maybeSingle();
+
+        if (!error && data) {
+          const product = mapSupabaseProduct(data);
+          const { data: relatedData } = await supabase
+            .from('products')
+            .select('*')
+            .eq('category', product.category)
+            .neq('id', product.id)
+            .limit(4);
+
+          const related = relatedData ? relatedData.map(mapSupabaseProduct) : [];
+          return { data: product, related };
+        }
+      } catch { }
+
+      // 2. Express Backend Query
       const response = await fetchJson<{ success: boolean; data: Product; related: Product[] }>(
         `${API_BASE_URL}/products/${slugOrId}`
       );
-
       if (response?.data) return response;
 
-      const fallback = PRODUCTS.find((p) => p.slug === slugOrId || p.id === slugOrId);
-      const related = PRODUCTS.filter((p) => p.category === fallback?.category && p.id !== fallback?.id).slice(0, 4);
-      return fallback ? { data: fallback, related } : null;
+      return null;
     },
 
-    create: async (productData: Partial<Product>) => {
+    create: async (product: Partial<Product>) => {
+      const prodId = product.id || `prod-${Date.now()}`;
+      try {
+        await supabase.from('products').upsert({
+          id: prodId,
+          slug: product.slug,
+          name_bn: product.nameBn,
+          name_en: product.nameEn,
+          category: product.category,
+          category_name_bn: product.categoryNameBn,
+          short_desc_bn: product.shortDescBn,
+          full_desc_bn: product.fullDescBn,
+          price: product.price,
+          original_price: product.originalPrice,
+          discount_percent: product.discountPercent,
+          unit: product.unit,
+          in_stock: product.inStock ?? true,
+          stock_count: product.stockCount ?? 50,
+          rating: product.rating ?? 5.0,
+          review_count: product.reviewCount ?? 1,
+          featured: product.featured ?? false,
+          is_bestseller: product.isBestseller ?? false,
+          organic_certified: product.organicCertified ?? true,
+          image: product.image,
+          gallery: product.gallery,
+          badge: product.badge,
+          source_location: product.sourceLocation,
+          nutritional_highlights: product.nutritionalHighlights,
+        });
+      } catch { }
+
       return await fetchJson<{ success: boolean; data: Product }>(`${API_BASE_URL}/products`, {
         method: 'POST',
-        body: JSON.stringify(productData),
+        body: JSON.stringify(product),
       });
     },
 
     updateStock: async (id: string, stockCount: number, inStock?: boolean) => {
+      try {
+        const updatePayload: any = { stock_count: stockCount };
+        if (typeof inStock === 'boolean') updatePayload.in_stock = inStock;
+        await supabase.from('products').update(updatePayload).eq('id', id);
+      } catch { }
+
       return await fetchJson<{ success: boolean; data: Product }>(`${API_BASE_URL}/products/${id}/stock`, {
         method: 'PATCH',
         body: JSON.stringify({ stockCount, inStock }),
@@ -68,133 +176,365 @@ export const api = {
     },
 
     delete: async (id: string) => {
+      try {
+        await supabase.from('products').delete().eq('id', id);
+      } catch { }
+
       return await fetchJson<{ success: boolean; message: string }>(`${API_BASE_URL}/products/${id}`, {
         method: 'DELETE',
       });
     },
   },
 
-  // Categories
+  // ==========================================
+  // CATEGORIES (100% DATABASE DRIVEN)
+  // ==========================================
   categories: {
-    getAll: async () => {
-      const response = await fetchJson<{ success: boolean; data: Category[] }>(
-        `${API_BASE_URL}/categories`
-      );
-      return response?.data || CATEGORIES;
-    },
+    getAll: async (): Promise<Category[]> => {
+      try {
+        const { data, error } = await supabase.from('categories').select('*');
+        if (!error && data && data.length > 0) {
+          return data.map((c) => ({
+            id: c.id,
+            slug: c.slug,
+            nameBn: c.name_bn,
+            nameEn: c.name_en || c.name_bn,
+            image: c.image,
+            itemCount: c.item_count || 0,
+            descriptionBn: c.description_bn || '',
+            tagline: c.tagline || '',
+          }));
+        }
+      } catch { }
 
-    getBySlug: async (slug: string) => {
-      const response = await fetchJson<{ success: boolean; data: Category & { products: Product[] } }>(
-        `${API_BASE_URL}/categories/${slug}`
-      );
-      if (response?.data) return response.data;
-      const cat = CATEGORIES.find((c) => c.slug === slug);
-      const catProducts = PRODUCTS.filter((p) => p.category === slug);
-      return cat ? { ...cat, products: catProducts } : null;
+      const response = await fetchJson<{ success: boolean; data: Category[] }>(`${API_BASE_URL}/categories`);
+      return response?.data || [];
     },
   },
 
-  // Orders
+  // ==========================================
+  // ORDERS (100% DATABASE DRIVEN)
+  // ==========================================
   orders: {
-    create: async (orderData: {
-      customerName: string;
-      phone: string;
-      email?: string;
-      address: string;
-      city: string;
-      deliveryMethod?: string;
-      paymentMethod: string;
-      items: Array<{ productId: string; quantity: number }>;
-      couponCode?: string;
-      notes?: string;
-    }) => {
-      return await fetchJson<{ success: boolean; message: string; data: OrderDetails }>(
-        `${API_BASE_URL}/orders`,
-        {
-          method: 'POST',
-          body: JSON.stringify(orderData),
+    getAll: async (): Promise<OrderDetails[]> => {
+      try {
+        const { data, error } = await supabase.from('orders').select('*').order('created_at', { ascending: false });
+        if (!error && data && data.length > 0) {
+          return data.map((o) => ({
+            orderId: o.order_id,
+            customerName: o.customer_name,
+            phone: o.phone,
+            email: o.email || '',
+            address: o.address,
+            city: o.city,
+            deliveryMethod: o.delivery_method || 'regular',
+            paymentMethod: o.payment_method || 'cash_on_delivery',
+            items: Array.isArray(o.items) ? o.items : JSON.parse(o.items || '[]'),
+            subtotal: Number(o.subtotal || 0),
+            deliveryFee: Number(o.delivery_fee || 0),
+            discount: Number(o.discount || 0),
+            total: Number(o.total || 0),
+            status: o.status || 'Pending',
+            orderDate: o.order_date || (o.created_at ? new Date(o.created_at).toLocaleDateString('bn-BD') : ''),
+            notes: o.notes || undefined,
+          }));
         }
-      );
+      } catch { }
+
+      const res = await fetchJson<{ success: boolean; data: OrderDetails[] }>(`${API_BASE_URL}/orders`);
+      return res?.data || [];
     },
 
-    getAll: async (status?: string, search?: string) => {
-      const params = new URLSearchParams();
-      if (status && status !== 'all') params.set('status', status);
-      if (search) params.set('search', search);
+    create: async (order: OrderDetails) => {
+      try {
+        await supabase.from('orders').insert({
+          order_id: order.orderId,
+          customer_name: order.customerName,
+          phone: order.phone,
+          email: order.email,
+          address: order.address,
+          city: order.city,
+          delivery_method: order.deliveryMethod,
+          payment_method: order.paymentMethod,
+          items: order.items,
+          subtotal: order.subtotal,
+          delivery_fee: order.deliveryFee,
+          discount: order.discount,
+          total: order.total,
+          status: order.status || 'Pending',
+          order_date: order.orderDate,
+          notes: order.notes,
+        });
 
-      const queryString = params.toString() ? `?${params.toString()}` : '';
-      return await fetchJson<{ success: boolean; count: number; data: OrderDetails[] }>(
-        `${API_BASE_URL}/orders${queryString}`
-      );
+        // Upsert customer in DB
+        await supabase.from('customers').upsert({
+          id: `cust-${order.phone.replace(/\D/g, '')}`,
+          name: order.customerName,
+          phone: order.phone,
+          email: order.email || 'N/A',
+          city: order.city,
+          address: order.address,
+          total_orders: 1,
+          total_spent: order.total,
+          last_order_date: order.orderDate,
+        }, { onConflict: 'phone' });
+      } catch { }
+
+      return await fetchJson<{ success: boolean; data: OrderDetails }>(`${API_BASE_URL}/orders`, {
+        method: 'POST',
+        body: JSON.stringify(order),
+      });
     },
 
     updateStatus: async (orderId: string, status: OrderDetails['status']) => {
-      return await fetchJson<{ success: boolean; data: OrderDetails }>(
-        `${API_BASE_URL}/orders/${orderId}/status`,
-        {
-          method: 'PATCH',
-          body: JSON.stringify({ status }),
-        }
-      );
+      try {
+        await supabase.from('orders').update({ status }).eq('order_id', orderId);
+      } catch { }
+
+      return await fetchJson<{ success: boolean; data: OrderDetails }>(`${API_BASE_URL}/orders/${orderId}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+      });
     },
 
     delete: async (orderId: string) => {
-      return await fetchJson<{ success: boolean; message: string }>(
-        `${API_BASE_URL}/orders/${orderId}`,
-        {
-          method: 'DELETE',
-        }
-      );
+      try {
+        await supabase.from('orders').delete().eq('order_id', orderId);
+      } catch { }
+
+      return await fetchJson<{ success: boolean; message: string }>(`${API_BASE_URL}/orders/${orderId}`, {
+        method: 'DELETE',
+      });
     },
   },
 
-  // Coupons
+  // ==========================================
+  // COUPONS (100% DATABASE DRIVEN)
+  // ==========================================
   coupons: {
-    apply: async (code: string, cartTotal: number) => {
-      return await fetchJson<{
-        success: boolean;
-        message: string;
-        data?: { code: string; discountPercent: number; discountAmount: number };
-      }>(`${API_BASE_URL}/coupons/apply`, {
+    getAll: async (): Promise<AdminCoupon[]> => {
+      try {
+        const { data, error } = await supabase.from('coupons').select('*');
+        if (!error && data && data.length > 0) {
+          return data.map((c) => ({
+            id: c.id,
+            code: c.code,
+            discountPercent: Number(c.discount_percent),
+            minOrderAmount: Number(c.min_order_amount || 0),
+            usageCount: Number(c.usage_count || 0),
+            isActive: Boolean(c.is_active),
+            expiryDate: c.expiry_date || 'Active',
+          }));
+        }
+      } catch { }
+
+      const res = await fetchJson<{ success: boolean; data: AdminCoupon[] }>(`${API_BASE_URL}/coupons`);
+      return res?.data || [];
+    },
+
+    create: async (coupon: AdminCoupon) => {
+      try {
+        await supabase.from('coupons').upsert({
+          id: coupon.id,
+          code: coupon.code.toUpperCase().trim(),
+          discount_percent: coupon.discountPercent,
+          minOrderAmount: coupon.minOrderAmount,
+          usage_count: coupon.usageCount || 0,
+          is_active: coupon.isActive ?? true,
+          expiry_date: coupon.expiryDate,
+        });
+      } catch { }
+
+      return await fetchJson<{ success: boolean; data: AdminCoupon }>(`${API_BASE_URL}/coupons`, {
         method: 'POST',
-        body: JSON.stringify({ code, cartTotal }),
+        body: JSON.stringify(coupon),
       });
     },
 
-    getAll: async () => {
-      return await fetchJson<{ success: boolean; data: any[] }>(`${API_BASE_URL}/coupons`);
+    delete: async (id: string) => {
+      try {
+        await supabase.from('coupons').delete().eq('id', id);
+      } catch { }
+
+      return await fetchJson<{ success: boolean }>(`${API_BASE_URL}/coupons/${id}`, {
+        method: 'DELETE',
+      });
+    },
+
+    apply: async (code: string, cartTotal: number): Promise<{ success: boolean; message: string; discountPercent?: number; discountAmount?: number }> => {
+      const cleanCode = code.trim().toUpperCase();
+      try {
+        const { data, error } = await supabase
+          .from('coupons')
+          .select('*')
+          .ilike('code', cleanCode)
+          .eq('is_active', true)
+          .limit(1)
+          .maybeSingle();
+
+        if (!error && data) {
+          if (cartTotal < Number(data.min_order_amount || 0)) {
+            return {
+              success: false,
+              message: `এই কুপনটির জন্য ন্যূনতম অর্ডার মূল্য ৳${data.min_order_amount} হতে হবে`,
+            };
+          }
+          const percent = Number(data.discount_percent);
+          const discountAmount = Math.round((cartTotal * percent) / 100);
+          return {
+            success: true,
+            message: `${percent}% ডিসকাউন্ট কুপন সফলভাবে যুক্ত হয়েছে! 🎉`,
+            discountPercent: percent,
+            discountAmount,
+          };
+        }
+      } catch { }
+
+      return { success: false, message: 'দুঃখিত, কুপন কোডটি সঠিক নয় বা মেয়াদোত্তীর্ণ' };
     },
   },
 
-  // Settings
-  settings: {
-    get: async () => {
-      return await fetchJson<{ success: boolean; data: any }>(`${API_BASE_URL}/settings`);
+  // ==========================================
+  // CUSTOMERS (100% DATABASE DRIVEN)
+  // ==========================================
+  customers: {
+    getAll: async (): Promise<AdminCustomer[]> => {
+      try {
+        const { data, error } = await supabase.from('customers').select('*');
+        if (!error && data && data.length > 0) {
+          return data.map((c) => ({
+            id: c.id,
+            name: c.name,
+            phone: c.phone,
+            email: c.email || '',
+            city: c.city || '',
+            address: c.address || '',
+            totalOrders: Number(c.total_orders || 1),
+            totalSpent: Number(c.total_spent || 0),
+            lastOrderDate: c.last_order_date || 'N/A',
+          }));
+        }
+      } catch { }
+
+      const res = await fetchJson<{ success: boolean; data: AdminCustomer[] }>(`${API_BASE_URL}/customers`);
+      return res?.data || [];
     },
-    update: async (settingsData: any) => {
-      return await fetchJson<{ success: boolean; data: any }>(`${API_BASE_URL}/settings`, {
+  },
+
+  // ==========================================
+  // STORE SETTINGS (100% DATABASE DRIVEN)
+  // ==========================================
+  settings: {
+    get: async (): Promise<{ success: boolean; data: StoreSettings }> => {
+      try {
+        const { data, error } = await supabase.from('store_settings').select('*').limit(1).maybeSingle();
+        if (!error && data) {
+          return {
+            success: true,
+            data: {
+              storeName: data.store_name,
+              hotline: data.hotline,
+              whatsapp: data.whatsapp,
+              email: data.email,
+              address: data.address,
+              deliveryDhaka: Number(data.delivery_dhaka),
+              deliveryOutside: Number(data.delivery_outside),
+              freeShippingThreshold: Number(data.free_shipping_threshold),
+              metaPixelId: data.meta_pixel_id || '',
+              isStoreOpen: data.is_store_open,
+              announcementText: data.announcement_text || '',
+            },
+          };
+        }
+      } catch (err) {
+        console.warn('Supabase settings fetch:', err);
+      }
+
+      const res = await fetchJson<{ success: boolean; data: StoreSettings }>(`${API_BASE_URL}/settings`);
+      if (res?.data) return res;
+
+      return {
+        success: true,
+        data: {
+          storeName: '',
+          hotline: '',
+          whatsapp: '',
+          email: '',
+          address: '',
+          deliveryDhaka: 70,
+          deliveryOutside: 130,
+          freeShippingThreshold: 2000,
+          metaPixelId: '',
+          isStoreOpen: true,
+          announcementText: '',
+        },
+      };
+    },
+
+    update: async (settingsData: Partial<StoreSettings>) => {
+      let supaSuccess = false;
+      try {
+        const { error } = await supabase.from('store_settings').upsert({
+          id: 1,
+          store_name: settingsData.storeName,
+          hotline: settingsData.hotline,
+          whatsapp: settingsData.whatsapp,
+          email: settingsData.email,
+          address: settingsData.address,
+          delivery_dhaka: Number(settingsData.deliveryDhaka),
+          delivery_outside: Number(settingsData.deliveryOutside),
+          free_shipping_threshold: Number(settingsData.freeShippingThreshold),
+          meta_pixel_id: settingsData.metaPixelId || '',
+          is_store_open: settingsData.isStoreOpen,
+          announcement_text: settingsData.announcementText || '',
+          updated_at: new Date().toISOString(),
+        });
+
+        if (!error) supaSuccess = true;
+      } catch { }
+
+      const backendRes = await fetchJson<{ success: boolean; data: any }>(`${API_BASE_URL}/settings`, {
         method: 'PUT',
         body: JSON.stringify(settingsData),
       });
+
+      return {
+        success: supaSuccess || Boolean(backendRes?.success),
+        data: settingsData,
+      };
     },
   },
 
-  // Dashboard Stats
-  dashboard: {
-    getStats: async () => {
-      return await fetchJson<{ success: boolean; data: any }>(`${API_BASE_URL}/dashboard/stats`);
-    },
-  },
-
-  // Contact & Newsletter
+  // ==========================================
+  // CONTACT & NEWSLETTER (100% DATABASE DRIVEN)
+  // ==========================================
   contact: {
     sendMessage: async (data: { name: string; phone: string; email?: string; subject?: string; message: string }) => {
+      try {
+        await supabase.from('contact_messages').insert({
+          id: `msg-${Date.now()}`,
+          name: data.name,
+          phone: data.phone,
+          email: data.email,
+          subject: data.subject || 'সাধারণ জিজ্ঞাসা',
+          message: data.message,
+        });
+      } catch { }
+
       return await fetchJson<{ success: boolean; message: string }>(`${API_BASE_URL}/contact`, {
         method: 'POST',
         body: JSON.stringify(data),
       });
     },
+
     subscribeNewsletter: async (email: string) => {
+      try {
+        await supabase.from('newsletter_subscribers').upsert({
+          id: `sub-${Date.now()}`,
+          email: email.toLowerCase().trim(),
+        }, { onConflict: 'email' });
+      } catch { }
+
       return await fetchJson<{ success: boolean; message: string }>(`${API_BASE_URL}/newsletter`, {
         method: 'POST',
         body: JSON.stringify({ email }),
@@ -202,4 +542,3 @@ export const api = {
     },
   },
 };
-

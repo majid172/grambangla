@@ -3,17 +3,24 @@
 import React, { useState } from 'react';
 import { Mail, CheckCircle2, Send, Sparkles } from 'lucide-react';
 import { triggerTopProgress } from '@/components/TopProgressBar';
+import { api } from '@/lib/api';
 
 export default function Newsletter() {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !email.includes('@')) return;
     triggerTopProgress(600);
     setSubscribed(true);
+    const emailToSave = email;
     setEmail('');
+
+    try {
+      await api.contact.subscribeNewsletter(emailToSave);
+    } catch { }
+
     setTimeout(() => {
       setSubscribed(false);
     }, 6000);

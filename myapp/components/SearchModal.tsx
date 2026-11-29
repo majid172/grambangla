@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
-import { PRODUCTS } from '@/data/products';
+import { api } from '@/lib/api';
 import { Product } from '@/types';
 import { Search, X, ShoppingBag, MapPin } from 'lucide-react';
 
@@ -17,6 +17,13 @@ export default function SearchModal() {
 
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Product[]>([]);
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
+
+  useEffect(() => {
+    if (isSearchOpen) {
+      api.products.getAll().then(prods => setAllProducts(prods));
+    }
+  }, [isSearchOpen]);
 
   const suggestions = [
     'সরিষার তেল',
@@ -35,7 +42,7 @@ export default function SearchModal() {
     }
 
     const q = query.toLowerCase().trim();
-    const matched = PRODUCTS.filter((p) =>
+    const matched = allProducts.filter((p) =>
       p.nameBn.toLowerCase().includes(q) ||
       p.nameEn.toLowerCase().includes(q) ||
       p.categoryNameBn.toLowerCase().includes(q) ||
@@ -43,7 +50,7 @@ export default function SearchModal() {
       p.shortDescBn.toLowerCase().includes(q)
     );
     setResults(matched);
-  }, [query]);
+  }, [query, allProducts]);
 
   if (!isSearchOpen) return null;
 

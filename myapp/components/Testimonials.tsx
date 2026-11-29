@@ -1,8 +1,55 @@
 'use client';
 
 import React from 'react';
-import { DEMO_REVIEWS } from '@/data/products';
+import { Review } from '@/types';
 import { Star, Quote, CheckCircle, Sparkles } from 'lucide-react';
+
+const REVIEWS: Review[] = [
+  {
+    id: 'rev-1',
+    nameBn: 'মাহবুবুর রহমান',
+    locationBn: 'উত্তরা, ঢাকা',
+    rating: 5,
+    date: '২ দিন আগে',
+    commentBn: 'কাঠের ঘানিভাঙা সরিষার তেলটার ঝাঁঝ অসাধারণ! ভর্তা ও রান্নায় খাঁটি সরিষার তেলের যে আসল গ্রাম্য স্বাদ, তা বহু বছর পর পেলাম। প্যাকেজিংও খুব চমৎকার ও নিরাপদ ছিল।',
+    verifiedBuyer: true,
+    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
+    purchasedProduct: 'কাঠের ঘানিভাঙা সরিষার তেল – ১ লিটার'
+  },
+  {
+    id: 'rev-2',
+    nameBn: 'তানজিলা হক নোভা',
+    locationBn: 'ধানমন্ডি, ঢাকা',
+    rating: 5,
+    date: '১ সপ্তাহ আগে',
+    commentBn: 'পাবনার গাওয়া ঘি-এর দানাদার টেক্সচার এবং সুবাস সত্যি দারুণ। বাচ্চাদের পরাটা আর খিচুড়িতে দিয়ে খাওয়াচ্ছি, ওরা খুব পছন্দ করেছে। শতভাগ খাঁটি পণ্য।',
+    verifiedBuyer: true,
+    avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80',
+    purchasedProduct: 'পাবনার খাঁটি দানাদার গাওয়া ঘি – ৫০০ গ্রাম'
+  },
+  {
+    id: 'rev-3',
+    nameBn: 'ইঞ্জিনিয়ার এনামুল কবির',
+    locationBn: 'জিইসি মোড়, চট্টগ্রাম',
+    rating: 5,
+    date: '২ সপ্তাহ আগে',
+    commentBn: 'যশোরের নলেন পাটালি গুড়ের কথা না বললেই নয়। কোনো ভেজাল বা চিনির কড়কড়ে ভাব নেই, মুখে দিলেই গলে যায়। পায়েস বানিয়েছিলাম, সবাই প্রশংসা করেছে।',
+    verifiedBuyer: true,
+    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80',
+    purchasedProduct: 'যশোরের খাঁটি খেজুরের নলেন পাটালি গুড় – ১ কেজি'
+  },
+  {
+    id: 'rev-4',
+    nameBn: 'ফারজানা ইয়াসমিন ইতি',
+    locationBn: 'উপশহর, সিলেট',
+    rating: 5,
+    date: '৩ সপ্তাহ আগে',
+    commentBn: 'কালোজিরা চালের সুবাস চমৎকার আর পাহাড়ি হলুদটা রান্নায় দিলে অপূর্ব সোনালী রঙ ধরে। গ্রামবাংলা টিমকে অনেক ধন্যবাদ এমন সততার সাথে খাঁটি দেশি পণ্য পৌঁছে দেওয়ার জন্য।',
+    verifiedBuyer: true,
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
+    purchasedProduct: 'দিনাজপুরের সুগন্ধি কালোজিরা চাল – ২ কেজি'
+  }
+];
 
 export default function Testimonials() {
   return (
@@ -28,7 +75,7 @@ export default function Testimonials() {
 
         {/* Reviews Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {DEMO_REVIEWS.map((rev) => (
+          {REVIEWS.map((rev) => (
             <div
               key={rev.id}
               className="bg-white rounded-3xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-[#244C32]/10 flex flex-col justify-between relative group transform hover:-translate-y-1"

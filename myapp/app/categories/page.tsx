@@ -1,9 +1,10 @@
-﻿'use client';
+'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { CartProvider, useCart } from '@/context/CartContext';
-import { CATEGORIES, PRODUCTS } from '@/data/products';
+import { api } from '@/lib/api';
+import { Product, Category } from '@/types';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ProductCard from '@/components/ProductCard';
@@ -30,6 +31,15 @@ import {
 
 function CategoriesContent() {
   const { addToCart } = useCart();
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+
+  useEffect(() => {
+    Promise.all([api.categories.getAll(), api.products.getAll()]).then(([cats, prods]) => {
+      setCategories(cats);
+      setProducts(prods);
+    });
+  }, []);
 
   const categoryDetails = [
     {
@@ -126,7 +136,7 @@ function CategoriesContent() {
         <div className="bg-white border-b border-[#244C32]/10 sticky top-18 z-30 shadow-xs">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center gap-2 overflow-x-auto scrollbar-none text-xs font-bold">
             <span className="text-gray-400 shrink-0">দ্রুত জাম্প করুন:</span>
-            {CATEGORIES.map((cat) => (
+            {categories.map((cat) => (
               <a
                 key={cat.id}
                 href={`#cat-${cat.slug}`}
@@ -140,7 +150,7 @@ function CategoriesContent() {
 
         {/* Categories Showcase List */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-16">
-          {CATEGORIES.map((cat, index) => {
+          {categories.map((cat, index) => {
             const meta = categoryDetails.find(d => d.slug === cat.slug) || {
               origin: 'বাংলাদেশ',
               process: 'প্রাকৃতিক ও ঐতিহ্যবাহী পদ্ধতি',
@@ -148,7 +158,7 @@ function CategoriesContent() {
               iconEmoji: '🌿'
             };
 
-            const catProducts = PRODUCTS.filter(p => p.category === cat.slug);
+            const catProducts = products.filter(p => p.category === cat.slug);
 
             return (
               <div

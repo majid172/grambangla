@@ -1,11 +1,11 @@
-﻿import { Request, Response } from 'express';
+import { Request, Response } from 'express';
 import { db } from '../storage/db.js';
 import { Product } from '../types/index.js';
 
 // GET /api/products
-export const getProducts = (req: Request, res: Response) => {
+export const getProducts = async (req: Request, res: Response) => {
   try {
-    let products = db.products.getAll();
+    let products = await db.products.getAll();
     const { category, search, minPrice, maxPrice, inStock, featured, sort } = req.query;
 
     if (category && category !== 'all') {
@@ -58,22 +58,21 @@ export const getProducts = (req: Request, res: Response) => {
 };
 
 // GET /api/products/:slugOrId
-export const getProductBySlugOrId = (req: Request, res: Response) => {
+export const getProductBySlugOrId = async (req: Request, res: Response) => {
   try {
     const { slugOrId } = req.params;
-    let product = db.products.getBySlug(slugOrId);
+    let product = await db.products.getBySlug(slugOrId);
     if (!product) {
-      product = db.products.getById(slugOrId);
+      product = await db.products.getById(slugOrId);
     }
 
     if (!product) {
       return res.status(404).json({ success: false, message: 'Product not found' });
     }
 
-    // Get related products from same category
-    const related = db.products
-      .getAll()
-      .filter((p) => p.category === product.category && p.id !== product.id)
+    const allProds = await db.products.getAll();
+    const related = allProds
+      .filter((p) => p.category === product?.category && p.id !== product?.id)
       .slice(0, 4);
 
     res.json({
@@ -87,7 +86,7 @@ export const getProductBySlugOrId = (req: Request, res: Response) => {
 };
 
 // POST /api/products (Admin)
-export const createProduct = (req: Request, res: Response) => {
+export const createProduct = async (req: Request, res: Response) => {
   try {
     const body = req.body;
     if (!body.nameBn || !body.price) {
@@ -127,7 +126,7 @@ export const createProduct = (req: Request, res: Response) => {
       nutritionalHighlights: body.nutritionalHighlights || ['১০০% খাঁটি ও প্রাকৃতিক', 'প্রিজারভেটিভ মুক্ত'],
     };
 
-    const saved = db.products.create(newProduct);
+    const saved = await db.products.create(newProduct);
     res.status(201).json({ success: true, message: 'Product created successfully', data: saved });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Failed to create product', error });
@@ -135,10 +134,10 @@ export const createProduct = (req: Request, res: Response) => {
 };
 
 // PUT /api/products/:id (Admin)
-export const updateProduct = (req: Request, res: Response) => {
+export const updateProduct = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const updated = db.products.update(id, req.body);
+    const updated = await db.products.update(id, req.body);
     if (!updated) {
       return res.status(404).json({ success: false, message: 'Product not found' });
     }
@@ -149,16 +148,12 @@ export const updateProduct = (req: Request, res: Response) => {
 };
 
 // PATCH /api/products/:id/stock (Admin)
-export const updateProductStock = (req: Request, res: Response) => {
+export const updateProductStock = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const { stockCount, inStock } = req.body;
-    const updates: Partial<Product> = {};
 
-    if (stockCount !== undefined) updates.stockCount = Number(stockCount);
-    if (inStock !== undefined) updates.inStock = Boolean(inStock);
-
-    const updated = db.products.update(id, updates);
+    const updated = await db.products.updateStock(id, Number(stockCount), inStock);
     if (!updated) {
       return res.status(404).json({ success: false, message: 'Product not found' });
     }
@@ -169,10 +164,10 @@ export const updateProductStock = (req: Request, res: Response) => {
 };
 
 // DELETE /api/products/:id (Admin)
-export const deleteProduct = (req: Request, res: Response) => {
+export const deleteProduct = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const deleted = db.products.delete(id);
+    const deleted = await db.products.delete(id);
     if (!deleted) {
       return res.status(404).json({ success: false, message: 'Product not found' });
     }
@@ -181,4 +176,3 @@ export const deleteProduct = (req: Request, res: Response) => {
     res.status(500).json({ success: false, message: 'Failed to delete product', error });
   }
 };
-

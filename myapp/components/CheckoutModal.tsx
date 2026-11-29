@@ -2,9 +2,11 @@
 
 import React, { useState } from 'react';
 import { useCart } from '@/context/CartContext';
+import { useSettings } from '@/context/SettingsContext';
 import { OrderDetails } from '@/types';
 import { trackPurchase } from '@/lib/fpixel';
 import { triggerTopProgress } from '@/components/TopProgressBar';
+import { api } from '@/lib/api';
 import { 
   X, 
   Truck, 
@@ -31,6 +33,8 @@ export default function CheckoutModal() {
     setCompletedOrder 
   } = useCart();
 
+  const { settings } = useSettings();
+
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -41,11 +45,14 @@ export default function CheckoutModal() {
 
   if (!isCheckoutOpen) return null;
 
-  // Delivery fee: 70 for Dhaka, 130 for outside Dhaka. Free if total >= 2000
-  const deliveryFee = cartTotal >= 2000 ? 0 : (cityArea === 'dhaka' ? 70 : 130);
+  // Dynamic delivery fee from Database
+  const freeThreshold = settings.freeShippingThreshold || 2000;
+  const dhakaFee = settings.deliveryDhaka || 70;
+  const outsideFee = settings.deliveryOutside || 130;
+  const deliveryFee = cartTotal >= freeThreshold ? 0 : (cityArea === 'dhaka' ? dhakaFee : outsideFee);
   const grandTotal = finalTotal + deliveryFee;
 
-  const handleSubmitOrder = (e: React.FormEvent) => {
+  const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !phone || !address) return;
 
@@ -75,29 +82,28 @@ export default function CheckoutModal() {
       })
     };
 
-    setTimeout(() => {
-      // Meta Pixel: Track completed purchase
-      trackPurchase({
-        orderId: newOrder.orderId,
-        items: cart.map((i) => ({
-          id: i.product.id,
-          price: i.product.price,
-          quantity: i.quantity,
-        })),
-        total: grandTotal,
-      });
+    // Save to Database (Supabase & Express Backend)
+    try {
+      await api.orders.create(newOrder);
+    } catch (err) {
+      console.warn('Order DB save error:', err);
+    }
 
-      // Save to Admin Orders Store
-      try {
-        const saved = JSON.parse(localStorage.getItem('gb_admin_orders') || '[]');
-        localStorage.setItem('gb_admin_orders', JSON.stringify([newOrder, ...saved]));
-      } catch {}
+    // Meta Pixel: Track completed purchase
+    trackPurchase({
+      orderId: newOrder.orderId,
+      items: cart.map((i) => ({
+        id: i.product.id,
+        price: i.product.price,
+        quantity: i.quantity,
+      })),
+      total: grandTotal,
+    });
 
-      clearCart();
-      setCompletedOrder(newOrder);
-      setIsSubmitting(false);
-      setIsCheckoutOpen(false);
-    }, 800);
+    clearCart();
+    setCompletedOrder(newOrder);
+    setIsSubmitting(false);
+    setIsCheckoutOpen(false);
   };
 
   return (

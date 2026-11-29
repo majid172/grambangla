@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -41,10 +41,11 @@ export default function CartDrawer() {
   const progressPercent = Math.min(100, Math.round((cartTotal / FREE_SHIPPING_THRESHOLD) * 100));
   const remainingForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - cartTotal);
 
-  const handleApply = (e: React.FormEvent) => {
+  const handleApply = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!couponCode) return;
-    if (applyCoupon(couponCode)) {
+    const ok = await applyCoupon(couponCode);
+    if (ok) {
       setCouponCode('');
     }
   };

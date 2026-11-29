@@ -1,10 +1,11 @@
-﻿'use client';
+'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { CartProvider, useCart } from '@/context/CartContext';
-import { PRODUCTS, CATEGORIES } from '@/data/products';
-import { Product } from '@/types';
+import { useSettings } from '@/context/SettingsContext';
+import { api } from '@/lib/api';
+import { Product, Category } from '@/types';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ProductCard from '@/components/ProductCard';
@@ -39,6 +40,7 @@ import {
 } from 'lucide-react';
 
 function ShopContent() {
+  const { settings } = useSettings();
   const {
     addToCart,
     toggleWishlist,
@@ -53,6 +55,15 @@ function ShopContent() {
   const [sortBy, setSortBy] = useState<'featured' | 'price-low' | 'price-high' | 'rating' | 'discount'>('featured');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  useEffect(() => {
+    Promise.all([api.products.getAll(), api.categories.getAll()]).then(([prods, cats]) => {
+      setProducts(prods);
+      setCategories(cats);
+    });
+  }, []);
 
   const districts = [
     'সিরাজগঞ্জ',
@@ -80,7 +91,7 @@ function ShopContent() {
   };
 
   const filteredProducts = useMemo(() => {
-    return PRODUCTS.filter((product) => {
+    return products.filter((product) => {
       // Category match
       const matchesCategory = selectedCategory === 'all' || product.category === selectedCategory;
 
@@ -114,38 +125,37 @@ function ShopContent() {
       <Navbar />
 
       <main className="flex-1 pb-16">
-        {/* Breadcrumb & Shop Header Banner */}
-        <section className="bg-gradient-to-r from-[#244C32] via-[#1A3824] to-[#2E5F3F] text-white py-10 px-4 sm:px-6 lg:px-8 border-b-4 border-[#E5B83F]">
+        {/* Breadcrumb & Clean Shop Header Banner */}
+        <section className="bg-white border-b border-[#244C32]/10 py-5 sm:py-6 px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto">
             {/* Breadcrumb */}
-            <nav className="flex items-center gap-2 text-xs text-gray-300 mb-3">
-              <Link href="/" className="hover:text-white transition-colors">হোম</Link>
-              <ChevronRight className="w-3.5 h-3.5 text-[#E5B83F]" />
-              <span className="text-[#E5B83F] font-bold">শপ কালেকশন</span>
+            <nav className="flex items-center gap-2 text-xs text-stone-500 mb-2">
+              <Link href="/" className="hover:text-[#244C32] transition-colors">হোম</Link>
+              <ChevronRight className="w-3.5 h-3.5 text-stone-400" />
+              <span className="text-[#244C32] font-semibold">শপ কালেকশন</span>
             </nav>
 
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight">
-                  গ্রামবাংলা সকল পণ্য ও খাঁটি সমাহার
+                <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#244C32] tracking-tight">
+                  সকল পণ্য ও সমাহার
                 </h1>
-                <p className="text-xs sm:text-sm text-gray-200 mt-1 max-w-2xl">
-                  সিরাজগঞ্জের ঘানিভাঙা সরিষার তেল, পাবনার খাঁটি গাওয়া ঘি, সুন্দরবনের মধু ও শীতের খাঁটি খেজুরের গুড় সরাসরি কৃষকের গোলা থেকে।
+                <p className="text-xs sm:text-sm text-stone-600 mt-1">
+                  সরাসরি মাঠ ও কৃষক থেকে সংগৃহীত শতভাগ খাঁটি ও বিশুদ্ধ পণ্য
                 </p>
               </div>
 
-              {/* Order via Phone Pill */}
-              <div className="bg-white/10 backdrop-blur-md p-3 rounded-2xl border border-white/20 flex items-center gap-3 self-start md:self-auto">
-                <div className="w-10 h-10 rounded-xl bg-[#E5B83F] text-[#244C32] flex items-center justify-center font-bold">
-                  <PhoneCall className="w-5 h-5" />
-                </div>
-                <div>
-                  <div className="text-[11px] text-gray-200">ফোনে সরাসরি অর্ডার করুন:</div>
-                  <a href="tel:+8801312617206" className="text-sm font-extrabold text-[#E5B83F] hover:underline">
-                    01312617206
-                  </a>
-                </div>
-              </div>
+              {settings.hotline && (
+                <a
+                  href={`tel:${settings.hotline}`}
+                  className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#FAF8F0] hover:bg-[#244C32]/5 border border-[#244C32]/15 text-[#244C32] text-xs font-semibold transition-all self-start sm:self-auto shadow-xs"
+                >
+                  <span className="w-6 h-6 rounded-full bg-[#244C32] text-white flex items-center justify-center">
+                    <PhoneCall className="w-3 h-3" />
+                  </span>
+                  <span>ফোনে অর্ডার করুন: <span className="font-bold text-[#8B6E1A]">{settings.hotline}</span></span>
+                </a>
+              )}
             </div>
           </div>
         </section>
@@ -183,10 +193,10 @@ function ShopContent() {
                       }`}
                   >
                     <span>সব পণ্য (All Products)</span>
-                    <span className="text-[10px] opacity-75">{PRODUCTS.length}</span>
+                    <span className="text-[10px] opacity-75">{products.length}</span>
                   </button>
 
-                  {CATEGORIES.map((cat) => {
+                  {categories.map((cat) => {
                     const isSelected = selectedCategory === cat.slug;
                     return (
                       <button
@@ -372,7 +382,7 @@ function ShopContent() {
 
                   {selectedCategory !== 'all' && (
                     <span className="inline-flex items-center gap-1 bg-[#244C32]/10 text-[#244C32] px-2.5 py-1 rounded-full font-bold">
-                      ক্যাটাগরি: {CATEGORIES.find(c => c.slug === selectedCategory)?.nameBn}
+                      ক্যাটাগরি: {categories.find(c => c.slug === selectedCategory)?.nameBn}
                       <X className="w-3 h-3 cursor-pointer" onClick={() => setSelectedCategory('all')} />
                     </span>
                   )}
@@ -567,9 +577,9 @@ function ShopContent() {
                     className={`w-full text-left px-3 py-2 rounded-xl ${selectedCategory === 'all' ? 'bg-[#244C32] text-white font-bold' : 'text-gray-700'
                       }`}
                   >
-                    সব পণ্য ({PRODUCTS.length})
+                    সব পণ্য ({products.length})
                   </button>
-                  {CATEGORIES.map(cat => (
+                  {categories.map(cat => (
                     <button
                       key={cat.id}
                       onClick={() => { setSelectedCategory(cat.slug); setMobileFilterOpen(false); }}

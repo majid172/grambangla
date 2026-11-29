@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React from 'react';
 import {
@@ -10,7 +10,33 @@ import {
   Sparkles,
   CheckCircle2
 } from 'lucide-react';
-import { TRUST_FEATURES } from '@/data/products';
+
+const TRUST_FEATURES = [
+  {
+    titleBn: 'শতভাগ খাঁটি ও পরীক্ষিত',
+    titleEn: '100% Lab Tested Purity',
+    descBn: 'তৃণমূলের বিশ্বস্ত কৃষক ও কারিগরদের থেকে সরাসরি সংগৃহীত। ভেজাল প্রমাণিত হলে ১০ গুণ মূল্য ফেরত গ্যারান্টি।',
+    iconName: 'ShieldCheck'
+  },
+  {
+    titleBn: 'সুরক্ষিত কাঁচের ফুডগ্রেড জার',
+    titleEn: 'Hygienic Glass Packaging',
+    descBn: 'স্বাদ ও পুষ্টিমান শতভাগ অটুট রাখতে ক্ষতিকর প্লাস্টিক পরিহার করে ফুডগ্রেড কাঁচের জার ও সিল ব্যবহার করি।',
+    iconName: 'PackageCheck'
+  },
+  {
+    titleBn: 'সারা দেশে ক্যাশ অন ডেলিভারি',
+    titleEn: 'Nationwide Safe Delivery',
+    descBn: 'ঢাকার ভেতর ২৪-৪৮ ঘণ্টা এবং বাইরে ২-৩ দিনে পৌঁছে যাবে। পণ্য হাতে পেয়ে দেখে মূল্য পরিশোধের সুবিধা।',
+    iconName: 'Truck'
+  },
+  {
+    titleBn: 'সরাসরি কৃষককে ন্যায্যমূল্য',
+    titleEn: 'Fair Price to Farmers',
+    descBn: 'মধ্যস্বত্বভোগী ছাড়া কৃষকের কাছ থেকে সরাসরি খাদ্যশস্য ও মধু কেনায় কৃষকের মুখে হাসি ফোটে ও দামও সাশ্রয়ী হয়।',
+    iconName: 'Headphones'
+  }
+];
 
 export default function WhyChooseUs() {
   const iconMap: Record<string, React.ReactNode> = {

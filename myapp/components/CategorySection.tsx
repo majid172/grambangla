@@ -1,7 +1,8 @@
 'use client';
 
-import React from 'react';
-import { CATEGORIES } from '@/data/products';
+import React, { useState, useEffect } from 'react';
+import { api } from '@/lib/api';
+import { Category } from '@/types';
 import { ArrowUpRight, Sparkles } from 'lucide-react';
 
 interface CategorySectionProps {
@@ -10,6 +11,14 @@ interface CategorySectionProps {
 }
 
 export default function CategorySection({ onSelectCategory, activeCategory }: CategorySectionProps) {
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  useEffect(() => {
+    api.categories.getAll().then((data) => {
+      if (data && data.length > 0) setCategories(data);
+    });
+  }, []);
+
   return (
     <section id="categories" className="py-16 bg-[#FAF8F0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -30,7 +39,7 @@ export default function CategorySection({ onSelectCategory, activeCategory }: Ca
 
         {/* Categories Grid */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-6">
-          {CATEGORIES.map((cat) => {
+          {categories.map((cat) => {
             const isSelected = activeCategory === cat.slug;
             return (
               <div

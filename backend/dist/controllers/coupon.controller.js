@@ -1,8 +1,8 @@
 import { db } from '../storage/db.js';
 // GET /api/coupons (Admin)
-export const getCoupons = (_req, res) => {
+export const getCoupons = async (_req, res) => {
     try {
-        const coupons = db.coupons.getAll();
+        const coupons = await db.coupons.getAll();
         res.json({ success: true, count: coupons.length, data: coupons });
     }
     catch (error) {
@@ -10,13 +10,13 @@ export const getCoupons = (_req, res) => {
     }
 };
 // POST /api/coupons/apply (Customer)
-export const applyCoupon = (req, res) => {
+export const applyCoupon = async (req, res) => {
     try {
         const { code, cartTotal } = req.body;
         if (!code) {
             return res.status(400).json({ success: false, message: 'Coupon code is required' });
         }
-        const coupon = db.coupons.getByCode(code);
+        const coupon = await db.coupons.getByCode(code);
         if (!coupon) {
             return res.status(404).json({ success: false, message: 'কুপন কোডটি সঠিক নয় বা মেয়াদোত্তীর্ণ হয়েছে।' });
         }
@@ -43,7 +43,7 @@ export const applyCoupon = (req, res) => {
     }
 };
 // POST /api/coupons (Admin)
-export const createCoupon = (req, res) => {
+export const createCoupon = async (req, res) => {
     try {
         const { code, discountPercent, minOrderAmount, expiryDate } = req.body;
         if (!code || !discountPercent) {
@@ -51,14 +51,14 @@ export const createCoupon = (req, res) => {
         }
         const newCoupon = {
             id: `cpn-${Date.now()}`,
-            code: code.toUpperCase().trim(),
+            code: String(code).toUpperCase().trim(),
             discountPercent: Number(discountPercent),
             minOrderAmount: Number(minOrderAmount || 0),
             usageCount: 0,
             isActive: true,
-            expiryDate: expiryDate || 'চলতি বছর (Active)',
+            expiryDate: expiryDate || 'Active',
         };
-        const saved = db.coupons.create(newCoupon);
+        const saved = await db.coupons.create(newCoupon);
         res.status(201).json({ success: true, message: 'Coupon created successfully', data: saved });
     }
     catch (error) {
@@ -66,10 +66,10 @@ export const createCoupon = (req, res) => {
     }
 };
 // DELETE /api/coupons/:id (Admin)
-export const deleteCoupon = (req, res) => {
+export const deleteCoupon = async (req, res) => {
     try {
         const { id } = req.params;
-        const deleted = db.coupons.delete(id);
+        const deleted = await db.coupons.delete(id);
         if (!deleted) {
             return res.status(404).json({ success: false, message: 'Coupon not found' });
         }

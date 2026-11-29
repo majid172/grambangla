@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Product, CartItem, OrderDetails } from '@/types';
 import { trackAddToCart } from '@/lib/fpixel';
 import { triggerTopProgress } from '@/components/TopProgressBar';
+import { api } from '@/lib/api';
 
 interface CartContextType {
   cart: CartItem[];
@@ -38,7 +39,7 @@ interface CartContextType {
   completedOrder: OrderDetails | null;
   setCompletedOrder: (order: OrderDetails | null) => void;
   appliedCoupon: { code: string; discountPercent: number } | null;
-  applyCoupon: (code: string) => boolean;
+  applyCoupon: (code: string) => Promise<boolean>;
   removeCoupon: () => void;
   discountAmount: number;
   finalTotal: number;
@@ -162,19 +163,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     return wishlist.some((item) => item.id === productId);
   };
 
-  const applyCoupon = (code: string) => {
+  const applyCoupon = async (code: string) => {
     triggerTopProgress(400);
     const cleaned = code.trim().toUpperCase();
-    if (cleaned === 'GRAMBANGLA10' || cleaned === 'GB10') {
-      setAppliedCoupon({ code: cleaned, discountPercent: 10 });
-      showToast('১০% ডিসকাউন্ট কুপন সফলভাবে যুক্ত হয়েছে! 🎉');
-      return true;
-    } else if (cleaned === 'ORGANIC50') {
-      setAppliedCoupon({ code: cleaned, discountPercent: 15 });
-      showToast('১৫% স্পেশাল ডিসকাউন্ট কুপন সফলভাবে যুক্ত হয়েছে! 🎉');
+
+    // Check with dynamic DB via api
+    const res = await api.coupons.apply(cleaned, cartTotal);
+    if (res.success && res.discountPercent) {
+      setAppliedCoupon({ code: cleaned, discountPercent: res.discountPercent });
+      showToast(res.message);
       return true;
     } else {
-      showToast('দুঃখিত, কুপন কোডটি সঠিক নয় বা মেয়াদোত্তীর্ণ');
+      showToast(res.message);
       return false;
     }
   };

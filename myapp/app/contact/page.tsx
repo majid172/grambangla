@@ -30,8 +30,11 @@ import {
   Building
 } from 'lucide-react';
 import { triggerTopProgress } from '@/components/TopProgressBar';
+import { api } from '@/lib/api';
+import { useSettings } from '@/context/SettingsContext';
 
 function ContactContent() {
+  const { settings } = useSettings();
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -43,12 +46,17 @@ function ContactContent() {
   const [submitted, setSubmitted] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.phone || !formData.message) return;
 
     triggerTopProgress(800);
     setSubmitted(true);
+
+    try {
+      await api.contact.sendMessage(formData);
+    } catch { }
+
     setTimeout(() => {
       setSubmitted(false);
       setFormData({
@@ -154,12 +162,12 @@ function ContactContent() {
                 <h3 className="font-extrabold text-base text-[#244C32]">হোয়াটসঅ্যাপ সাপোর্ট</h3>
                 <p className="text-xs text-gray-500 mt-1">দ্রুত রিপ্লাই ও সরাসরি চ্যাট</p>
                 <div className="mt-3">
-                  <span className="text-sm font-extrabold text-emerald-700 block">+880 1700-123456</span>
+                  <span className="text-sm font-extrabold text-emerald-700 block">+880 {settings.whatsapp || '01700-123456'}</span>
                   <span className="text-xs text-gray-500">অনলাইন আছেন</span>
                 </div>
               </div>
               <a
-                href="https://wa.me/8801312617206?text=%E0%A6%B9%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%B2%E0%A7%8B%20%E0%A6%97%E0%A7%8D%E0%A6%B0%E0%A6%BE%E0%A6%AE%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%2C%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20%E0%A6%95%E0%A6%BF%E0%A6%9B%E0%A7%81%20%E0%A6%A4%E0%A6%A5%E0%A7%8D%E0%A6%AF%20%E0%A6%9C%E0%A6%BE%E0%A6%A8%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87"
+                href={`https://wa.me/88${(settings.whatsapp || '01700123456').replace(/\D/g, '')}?text=${encodeURIComponent('হ্যালো গ্রামবাংলা, আমি কিছু তথ্য জানতে চাচ্ছি।')}`}
                 target="_blank"
                 rel="noreferrer"
                 className="mt-4 text-xs font-bold text-emerald-700 hover:underline flex items-center gap-1"
@@ -178,16 +186,13 @@ function ContactContent() {
                 <h3 className="font-extrabold text-base text-[#244C32]">ইমেইল সাপোর্ট</h3>
                 <p className="text-xs text-gray-500 mt-1">যেকোনো সময় ইমেইল পাঠান</p>
                 <div className="mt-3 space-y-1">
-                  <a href="mailto:support@GramBangla.com" className="block text-xs sm:text-sm font-extrabold text-[#244C32] hover:underline truncate">
-                    support@GramBangla.com
-                  </a>
-                  <a href="mailto:orders@GramBangla.com" className="block text-xs font-bold text-gray-600 hover:underline truncate">
-                    orders@GramBangla.com
+                  <a href={`mailto:${settings.email || 'support@grambangla.com'}`} className="block text-xs sm:text-sm font-extrabold text-[#244C32] hover:underline truncate">
+                    {settings.email || 'support@grambangla.com'}
                   </a>
                 </div>
               </div>
               <a
-                href="mailto:support@GramBangla.com"
+                href={`mailto:${settings.email || 'support@grambangla.com'}`}
                 className="mt-4 text-xs font-bold text-[#8B6E1A] hover:underline flex items-center gap-1"
               >
                 <span>ইমেইল লিখুন</span>
@@ -204,7 +209,7 @@ function ContactContent() {
                 <h3 className="font-extrabold text-base text-[#244C32]">কর্পোরেট ও ডিস্ট্রিবিউশন হাব</h3>
                 <p className="text-xs text-gray-500 mt-1">ঢাকা প্রধান কার্যালয়</p>
                 <p className="mt-3 text-xs text-gray-700 leading-relaxed font-medium">
-                  হাউজ #৪২, রোড #১১, ধানমন্ডি, ঢাকা - ১২০৯, বাংলাদেশ
+                  {settings.address || 'হাউজ #৪২, রোড #১১, ধানমন্ডি, ঢাকা - ১২০৯, বাংলাদেশ'}
                 </p>
               </div>
               <span className="mt-4 text-xs font-bold text-gray-500 flex items-center gap-1">

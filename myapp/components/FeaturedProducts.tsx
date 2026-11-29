@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import { PRODUCTS } from '@/data/products';
+import React, { useState, useMemo, useEffect } from 'react';
+import { api } from '@/lib/api';
+import { Product, Category } from '@/types';
 import ProductCard from './ProductCard';
 import {
   Search,
@@ -17,21 +18,34 @@ interface FeaturedProductsProps {
 }
 
 export default function FeaturedProducts({ selectedCategory, onSelectCategory }: FeaturedProductsProps) {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'featured' | 'price-low' | 'price-high' | 'rating'>('featured');
 
-  const filterTabs = [
-    { label: 'সব পণ্য (All)', slug: 'all' },
-    { label: 'সরিষার তেল', slug: 'mustard-oil' },
-    { label: 'গাওয়া ঘি', slug: 'ghee' },
-    { label: 'খেজুরের গুড়', slug: 'gur' },
-    { label: 'প্রাকৃতিক মধু', slug: 'honey' },
-    { label: 'সুগন্ধি চাল', slug: 'rice' },
-    { label: 'পাহাড়ি মসলা', slug: 'spices' },
-  ];
+  useEffect(() => {
+    let isMounted = true;
+    Promise.all([api.products.getAll(), api.categories.getAll()]).then(([prods, cats]) => {
+      if (isMounted) {
+        setProducts(prods);
+        setCategories(cats);
+        setLoading(false);
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const filterTabs = useMemo(() => {
+    const defaultTab = { label: 'সব পণ্য (All)', slug: 'all' };
+    const dynamicTabs = categories.map((c) => ({ label: c.nameBn, slug: c.slug }));
+    return [defaultTab, ...dynamicTabs];
+  }, [categories]);
 
   const filteredProducts = useMemo(() => {
-    return PRODUCTS.filter((product) => {
+    return products.filter((product) => {
       const matchesCategory = selectedCategory === 'all' || product.category === selectedCategory;
 
       const q = searchQuery.toLowerCase().trim();
@@ -48,7 +62,7 @@ export default function FeaturedProducts({ selectedCategory, onSelectCategory }:
       if (sortBy === 'rating') return b.rating - a.rating;
       return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
     });
-  }, [selectedCategory, searchQuery, sortBy]);
+  }, [selectedCategory, searchQuery, sortBy, products]);
 
   return (
     <section id="shop" className="py-20 bg-[#FAF8F0]">

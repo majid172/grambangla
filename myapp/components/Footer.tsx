@@ -1,8 +1,9 @@
-﻿'use client';
+'use client';
 
 import React from 'react';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
+import { useSettings } from '@/context/SettingsContext';
 import {
   Leaf,
   MapPin,
@@ -15,6 +16,7 @@ import {
 
 export default function Footer() {
   const { setPolicyModal } = useCart();
+  const { settings } = useSettings();
 
   return (
     <footer className="bg-[#1A3824] text-[#FAF8F0] pt-16 pb-8 border-t-4 border-[#E5B83F]">
@@ -155,18 +157,18 @@ export default function Footer() {
             <ul className="space-y-3 text-sm text-gray-300">
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#E5B83F] shrink-0 mt-1" />
-                <span>হাউজ #৪২, রোড #১১, ধানমন্ডি, ঢাকা - ১২০৯, বাংলাদেশ</span>
+                <span>{settings.address || 'হাউজ #৪২, রোড #১১, ধানমন্ডি, ঢাকা - ১২০৯, বাংলাদেশ'}</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#E5B83F] shrink-0" />
-                <a href="tel:+8801312617206" className="hover:text-white">
-                  +880 1700-123456 (হটলাইন)
+                <a href={`tel:${settings.hotline || '01700-123456'}`} className="hover:text-white">
+                  +880 {settings.hotline || '01700-123456'} (হটলাইন)
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#E5B83F] shrink-0" />
-                <a href="mailto:support@GramBangla.com" className="hover:text-white">
-                  support@GramBangla.com
+                <a href={`mailto:${settings.email || 'support@grambangla.com'}`} className="hover:text-white">
+                  {settings.email || 'support@grambangla.com'}
                 </a>
               </li>
               <li className="pt-2">

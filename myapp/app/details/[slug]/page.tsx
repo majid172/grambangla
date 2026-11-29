@@ -1,34 +1,31 @@
 import React from 'react';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { PRODUCTS } from '@/data/products';
+import { api } from '@/lib/api';
 import ProductDetailClient from './ProductDetailClient';
+
+export const dynamic = 'force-dynamic';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateStaticParams() {
-  return PRODUCTS.map((product) => ({
-    slug: product.slug,
-  }));
-}
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = PRODUCTS.find((p) => p.slug === slug);
+  const result = await api.products.getBySlugOrId(slug);
+  const product = result?.data;
 
   if (!product) {
     return {
-      title: 'পণ্য পাওয়া যায়নি - KIKU',
+      title: 'পণ্য পাওয়া যায়নি - গ্রামবাংলা',
     };
   }
 
   return {
-    title: `${product.nameBn} - KIKU | খাঁটি খাবার`,
+    title: `${product.nameBn} - গ্রামবাংলা | খাঁটি খাবার`,
     description: product.shortDescBn,
     openGraph: {
-      title: `${product.nameBn} | KIKU`,
+      title: `${product.nameBn} | গ্রামবাংলা`,
       description: product.shortDescBn,
       images: [product.image],
     },
@@ -37,15 +34,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ProductDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const product = PRODUCTS.find((p) => p.slug === slug);
+  const result = await api.products.getBySlugOrId(slug);
 
-  if (!product) {
+  if (!result || !result.data) {
     notFound();
   }
 
-  const relatedProducts = PRODUCTS.filter(
-    (p) => p.id !== product.id && (p.category === product.category || p.featured)
-  ).slice(0, 4);
-
-  return <ProductDetailClient product={product} relatedProducts={relatedProducts} />;
+  return <ProductDetailClient product={result.data} relatedProducts={result.related || []} />;
 }

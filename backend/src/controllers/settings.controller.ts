@@ -12,9 +12,9 @@ export const getSettings = (_req: Request, res: Response) => {
 };
 
 // PUT /api/settings (Admin)
-export const updateSettings = (req: Request, res: Response) => {
+export const updateSettings = async (req: Request, res: Response) => {
   try {
-    const updated = db.settings.update(req.body);
+    const updated = await db.settings.update(req.body);
     res.json({ success: true, message: 'Settings updated successfully', data: updated });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Failed to update settings', error });

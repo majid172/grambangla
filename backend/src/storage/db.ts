@@ -1,6 +1,3 @@
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
 import {
   Product,
   Category,
@@ -11,440 +8,433 @@ import {
   ContactMessage,
   NewsletterSubscriber,
 } from '../types/index.js';
-import {
-  INITIAL_CATEGORIES,
-  INITIAL_PRODUCTS,
-  INITIAL_ORDERS,
-  INITIAL_CUSTOMERS,
-  INITIAL_COUPONS,
-  INITIAL_STORE_SETTINGS,
-} from '../data/initialData.js';
-import { supabase, isSupabaseConfigured } from '../config/supabase.js';
+import { supabase } from '../config/supabase.js';
 
-interface DatabaseSchema {
-  products: Product[];
-  categories: Category[];
-  orders: OrderDetails[];
-  customers: AdminCustomer[];
-  coupons: AdminCoupon[];
-  settings: StoreSettings;
-  messages: ContactMessage[];
-  subscribers: NewsletterSubscriber[];
+// Row mappers from Supabase snake_case to TypeScript camelCase
+function mapProduct(p: any): Product {
+  return {
+    id: p.id,
+    slug: p.slug,
+    nameBn: p.name_bn,
+    nameEn: p.name_en || p.name_bn,
+    category: p.category,
+    categoryNameBn: p.category_name_bn || 'অর্গানিক খাবার',
+    shortDescBn: p.short_desc_bn || '',
+    fullDescBn: p.full_desc_bn || '',
+    price: Number(p.price),
+    originalPrice: p.original_price ? Number(p.original_price) : undefined,
+    discountPercent: p.discount_percent || 0,
+    unit: p.unit || 'প্যাক',
+    inStock: Boolean(p.in_stock),
+    stockCount: p.stock_count ?? 50,
+    rating: Number(p.rating || 5.0),
+    reviewCount: p.review_count || 1,
+    featured: Boolean(p.featured),
+    isBestseller: Boolean(p.is_bestseller),
+    organicCertified: Boolean(p.organic_certified),
+    image: p.image,
+    gallery: Array.isArray(p.gallery) ? p.gallery : (typeof p.gallery === 'string' ? JSON.parse(p.gallery || '[]') : [p.image]),
+    badge: p.badge || undefined,
+    sourceLocation: p.source_location || 'বাংলাদেশ',
+    nutritionalHighlights: Array.isArray(p.nutritional_highlights)
+      ? p.nutritional_highlights
+      : (typeof p.nutritional_highlights === 'string' ? JSON.parse(p.nutritional_highlights || '[]') : []),
+  };
 }
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const DATA_DIR = path.resolve(__dirname, '../../data');
-const DB_FILE = path.join(DATA_DIR, 'store.json');
+function mapCategory(c: any): Category {
+  return {
+    id: c.id,
+    slug: c.slug,
+    nameBn: c.name_bn,
+    nameEn: c.name_en || c.name_bn,
+    image: c.image,
+    itemCount: c.item_count || 0,
+    descriptionBn: c.description_bn || '',
+    tagline: c.tagline || '',
+  };
+}
 
-class JSONDatabase {
-  private data: DatabaseSchema;
+function mapOrder(o: any): OrderDetails {
+  return {
+    orderId: o.order_id,
+    customerName: o.customer_name,
+    phone: o.phone,
+    email: o.email || '',
+    address: o.address,
+    city: o.city,
+    deliveryMethod: o.delivery_method || 'regular',
+    paymentMethod: o.payment_method || 'cod',
+    items: Array.isArray(o.items) ? o.items : JSON.parse(o.items || '[]'),
+    subtotal: Number(o.subtotal || 0),
+    deliveryFee: Number(o.delivery_fee || 0),
+    discount: Number(o.discount || 0),
+    total: Number(o.total || 0),
+    status: o.status || 'Pending',
+    orderDate: o.order_date || (o.created_at ? new Date(o.created_at).toLocaleDateString('bn-BD') : ''),
+    notes: o.notes || undefined,
+  };
+}
 
-  constructor() {
-    this.ensureDirectoryExists();
-    this.data = this.loadDatabase();
-    this.initSupabaseSync();
-  }
+function mapCoupon(c: any): AdminCoupon {
+  return {
+    id: c.id,
+    code: c.code,
+    discountPercent: Number(c.discount_percent),
+    minOrderAmount: Number(c.min_order_amount || 0),
+    usageCount: Number(c.usage_count || 0),
+    isActive: Boolean(c.is_active),
+    expiryDate: c.expiry_date || 'Active',
+  };
+}
 
-  private ensureDirectoryExists() {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-  }
+function mapCustomer(c: any): AdminCustomer {
+  return {
+    id: c.id,
+    name: c.name,
+    phone: c.phone,
+    email: c.email || '',
+    city: c.city || '',
+    address: c.address || '',
+    totalOrders: Number(c.total_orders || 1),
+    totalSpent: Number(c.total_spent || 0),
+    lastOrderDate: c.last_order_date || 'N/A',
+  };
+}
 
-  private loadDatabase(): DatabaseSchema {
-    if (fs.existsSync(DB_FILE)) {
-      try {
-        const fileContent = fs.readFileSync(DB_FILE, 'utf-8');
-        return JSON.parse(fileContent);
-      } catch (err) {
-        console.error('Failed to parse database file, re-initializing...', err);
-      }
-    }
+function mapSettings(s: any): StoreSettings {
+  return {
+    storeName: s.store_name,
+    hotline: s.hotline,
+    whatsapp: s.whatsapp,
+    email: s.email,
+    address: s.address,
+    deliveryDhaka: Number(s.delivery_dhaka),
+    deliveryOutside: Number(s.delivery_outside),
+    freeShippingThreshold: Number(s.free_shipping_threshold),
+    metaPixelId: s.meta_pixel_id || '',
+    isStoreOpen: Boolean(s.is_store_open),
+    announcementText: s.announcement_text || '',
+  };
+}
 
-    const initialDb: DatabaseSchema = {
-      products: INITIAL_PRODUCTS,
-      categories: INITIAL_CATEGORIES,
-      orders: INITIAL_ORDERS,
-      customers: INITIAL_CUSTOMERS,
-      coupons: INITIAL_COUPONS,
-      settings: INITIAL_STORE_SETTINGS,
-      messages: [],
-      subscribers: [],
-    };
-
-    this.persist(initialDb);
-    return initialDb;
-  }
-
-  private persist(dataToSave?: DatabaseSchema) {
-    try {
-      this.ensureDirectoryExists();
-      fs.writeFileSync(
-        DB_FILE,
-        JSON.stringify(dataToSave || this.data, null, 2),
-        'utf-8'
-      );
-    } catch (err) {
-      console.error('Error persisting database:', err);
-    }
-  }
-
-  private async initSupabaseSync() {
-    if (isSupabaseConfigured() && supabase) {
-      try {
-        // Fetch products from Supabase if present
-        const { data: supaProducts, error: prodErr } = await supabase.from('products').select('*');
-        if (!prodErr && supaProducts && supaProducts.length > 0) {
-          this.data.products = supaProducts.map((p) => ({
-            id: p.id,
-            slug: p.slug,
-            nameBn: p.name_bn,
-            nameEn: p.name_en,
-            category: p.category,
-            categoryNameBn: p.category_name_bn,
-            shortDescBn: p.short_desc_bn,
-            fullDescBn: p.full_desc_bn,
-            price: Number(p.price),
-            originalPrice: p.original_price ? Number(p.original_price) : undefined,
-            discountPercent: p.discount_percent,
-            unit: p.unit,
-            inStock: p.in_stock,
-            stockCount: p.stock_count,
-            rating: Number(p.rating),
-            reviewCount: p.review_count,
-            featured: p.featured,
-            isBestseller: p.is_bestseller,
-            organicCertified: p.organic_certified,
-            image: p.image,
-            gallery: p.gallery || [],
-            badge: p.badge,
-            sourceLocation: p.source_location,
-            nutritionalHighlights: p.nutritional_highlights || [],
-          }));
-          this.persist();
-        }
-
-        // Fetch settings from Supabase if present
-        const { data: supaSettings, error: setErr } = await supabase.from('store_settings').select('*').limit(1).single();
-        if (!setErr && supaSettings) {
-          this.data.settings = {
-            storeName: supaSettings.store_name,
-            hotline: supaSettings.hotline,
-            whatsapp: supaSettings.whatsapp,
-            email: supaSettings.email,
-            address: supaSettings.address,
-            deliveryDhaka: Number(supaSettings.delivery_dhaka),
-            deliveryOutside: Number(supaSettings.delivery_outside),
-            freeShippingThreshold: Number(supaSettings.free_shipping_threshold),
-            metaPixelId: supaSettings.meta_pixel_id || '',
-            isStoreOpen: supaSettings.is_store_open,
-            announcementText: supaSettings.announcement_text || '',
-          };
-          this.persist();
-        }
-      } catch (err) {
-        console.warn('Supabase initial fetch skipped or failed:', err);
-      }
-    }
-  }
-
+// Pure Database Layer connected directly to PostgreSQL via Supabase
+class SupabaseDatabase {
   // --- PRODUCTS ---
   public products = {
-    getAll: () => this.data.products,
-    getById: (id: string) => this.data.products.find((p) => p.id === id),
-    getBySlug: (slug: string) => this.data.products.find((p) => p.slug === slug),
-    create: (product: Product) => {
-      this.data.products.unshift(product);
-      this.persist();
-
-      // Sync to Supabase
-      if (isSupabaseConfigured() && supabase) {
-        supabase.from('products').insert({
-          id: product.id,
-          slug: product.slug,
-          name_bn: product.nameBn,
-          name_en: product.nameEn,
-          category: product.category,
-          category_name_bn: product.categoryNameBn,
-          short_desc_bn: product.shortDescBn,
-          full_desc_bn: product.fullDescBn,
-          price: product.price,
-          original_price: product.originalPrice,
-          discount_percent: product.discountPercent,
-          unit: product.unit,
-          in_stock: product.inStock,
-          stock_count: product.stockCount,
-          rating: product.rating,
-          review_count: product.reviewCount,
-          featured: product.featured,
-          is_bestseller: product.isBestseller,
-          organic_certified: product.organicCertified,
-          image: product.image,
-          gallery: product.gallery,
-          badge: product.badge,
-          source_location: product.sourceLocation,
-          nutritional_highlights: product.nutritionalHighlights,
-        }).then(({ error }) => {
-          if (error) console.error('Supabase product insert error:', error.message);
-        });
+    getAll: async (): Promise<Product[]> => {
+      const { data, error } = await supabase.from('products').select('*');
+      if (error) {
+        console.error('Error fetching products from DB:', error.message);
+        return [];
       }
-
-      return product;
+      return (data || []).map(mapProduct);
     },
-    update: (id: string, updates: Partial<Product>) => {
-      const idx = this.data.products.findIndex((p) => p.id === id);
-      if (idx === -1) return null;
-      this.data.products[idx] = { ...this.data.products[idx], ...updates };
-      this.persist();
 
-      // Sync to Supabase
-      if (isSupabaseConfigured() && supabase) {
-        const supaUpdates: Record<string, any> = {};
-        if (updates.nameBn !== undefined) supaUpdates.name_bn = updates.nameBn;
-        if (updates.price !== undefined) supaUpdates.price = updates.price;
-        if (updates.stockCount !== undefined) supaUpdates.stock_count = updates.stockCount;
-        if (updates.inStock !== undefined) supaUpdates.in_stock = updates.inStock;
-        if (updates.originalPrice !== undefined) supaUpdates.original_price = updates.originalPrice;
-
-        supabase.from('products').update(supaUpdates).eq('id', id).then();
-      }
-
-      return this.data.products[idx];
+    getBySlug: async (slug: string): Promise<Product | null> => {
+      const { data, error } = await supabase.from('products').select('*').eq('slug', slug).maybeSingle();
+      if (error || !data) return null;
+      return mapProduct(data);
     },
-    delete: (id: string) => {
-      const idx = this.data.products.findIndex((p) => p.id === id);
-      if (idx === -1) return false;
-      this.data.products.splice(idx, 1);
-      this.persist();
 
-      // Sync to Supabase
-      if (isSupabaseConfigured() && supabase) {
-        supabase.from('products').delete().eq('id', id).then();
+    getById: async (id: string): Promise<Product | null> => {
+      const { data, error } = await supabase.from('products').select('*').eq('id', id).maybeSingle();
+      if (error || !data) return null;
+      return mapProduct(data);
+    },
+
+    create: async (product: Partial<Product>): Promise<Product | null> => {
+      const newId = product.id || `prod-${Date.now()}`;
+      const payload = {
+        id: newId,
+        slug: product.slug,
+        name_bn: product.nameBn,
+        name_en: product.nameEn,
+        category: product.category,
+        category_name_bn: product.categoryNameBn,
+        short_desc_bn: product.shortDescBn,
+        full_desc_bn: product.fullDescBn,
+        price: product.price,
+        original_price: product.originalPrice,
+        discount_percent: product.discountPercent,
+        unit: product.unit,
+        in_stock: product.inStock ?? true,
+        stock_count: product.stockCount ?? 50,
+        rating: product.rating ?? 5.0,
+        review_count: product.reviewCount ?? 1,
+        featured: product.featured ?? false,
+        is_bestseller: product.isBestseller ?? false,
+        organic_certified: product.organicCertified ?? true,
+        image: product.image,
+        gallery: product.gallery,
+        badge: product.badge,
+        source_location: product.sourceLocation,
+        nutritional_highlights: product.nutritionalHighlights,
+      };
+
+      const { data, error } = await supabase.from('products').insert(payload).select().single();
+      if (error) {
+        console.error('Error inserting product into DB:', error.message);
+        return null;
       }
+      return mapProduct(data);
+    },
 
-      return true;
+    update: async (id: string, updates: Partial<Product>): Promise<Product | null> => {
+      const payload: any = {};
+      if (updates.nameBn) payload.name_bn = updates.nameBn;
+      if (updates.nameEn) payload.name_en = updates.nameEn;
+      if (updates.price) payload.price = updates.price;
+      if (updates.stockCount !== undefined) payload.stock_count = updates.stockCount;
+      if (updates.inStock !== undefined) payload.in_stock = updates.inStock;
+      if (updates.image) payload.image = updates.image;
+      const { data, error } = await supabase.from('products').update(payload).eq('id', id).select().single();
+      if (error || !data) return null;
+      return mapProduct(data);
+    },
+
+    updateStock: async (id: string, stockCount: number, inStock?: boolean): Promise<Product | null> => {
+      const updatePayload: any = { stock_count: stockCount };
+      if (typeof inStock === 'boolean') updatePayload.in_stock = inStock;
+
+      const { data, error } = await supabase.from('products').update(updatePayload).eq('id', id).select().single();
+      if (error) {
+        console.error('Error updating stock in DB:', error.message);
+        return null;
+      }
+      return mapProduct(data);
+    },
+
+    delete: async (id: string): Promise<boolean> => {
+      const { error } = await supabase.from('products').delete().eq('id', id);
+      return !error;
     },
   };
 
   // --- CATEGORIES ---
   public categories = {
-    getAll: () => {
-      return this.data.categories.map((c) => ({
-        ...c,
-        itemCount: this.data.products.filter((p) => p.category === c.slug).length,
-      }));
+    getAll: async (): Promise<Category[]> => {
+      const { data, error } = await supabase.from('categories').select('*');
+      if (error) {
+        console.error('Error fetching categories from DB:', error.message);
+        return [];
+      }
+      return (data || []).map(mapCategory);
     },
-    getBySlug: (slug: string) =>
-      this.data.categories.find((c) => c.slug === slug),
+
+    getBySlug: async (slug: string): Promise<Category | null> => {
+      const { data, error } = await supabase.from('categories').select('*').eq('slug', slug).maybeSingle();
+      if (error || !data) return null;
+      return mapCategory(data);
+    },
   };
 
   // --- ORDERS ---
   public orders = {
-    getAll: () => this.data.orders,
-    getById: (orderId: string) =>
-      this.data.orders.find((o) => o.orderId === orderId),
-    create: (order: OrderDetails) => {
-      this.data.orders.unshift(order);
-
-      // Decrement stock for ordered items
-      order.items.forEach((item) => {
-        const prod = this.data.products.find((p) => p.id === item.product.id);
-        if (prod) {
-          prod.stockCount = Math.max(0, prod.stockCount - item.quantity);
-          if (prod.stockCount === 0) prod.inStock = false;
-        }
-      });
-
-      // Upsert into customers list
-      this.customers.upsertFromOrder(order);
-      this.persist();
-
-      // Sync to Supabase
-      if (isSupabaseConfigured() && supabase) {
-        supabase.from('orders').insert({
-          order_id: order.orderId,
-          customer_name: order.customerName,
-          phone: order.phone,
-          email: order.email,
-          address: order.address,
-          city: order.city,
-          delivery_method: order.deliveryMethod,
-          payment_method: order.paymentMethod,
-          items: order.items,
-          subtotal: order.subtotal,
-          delivery_fee: order.deliveryFee,
-          discount: order.discount,
-          total: order.total,
-          status: order.status,
-          order_date: order.orderDate,
-          notes: order.notes,
-        }).then(({ error }) => {
-          if (error) console.error('Supabase order insert error:', error.message);
-        });
+    getAll: async (): Promise<OrderDetails[]> => {
+      const { data, error } = await supabase.from('orders').select('*').order('created_at', { ascending: false });
+      if (error) {
+        console.error('Error fetching orders from DB:', error.message);
+        return [];
       }
-
-      return order;
+      return (data || []).map(mapOrder);
     },
-    updateStatus: (orderId: string, status: OrderDetails['status']) => {
-      const order = this.data.orders.find((o) => o.orderId === orderId);
-      if (!order) return null;
-      order.status = status;
-      this.persist();
 
-      // Sync to Supabase
-      if (isSupabaseConfigured() && supabase) {
-        supabase.from('orders').update({ status }).eq('order_id', orderId).then();
-      }
-
-      return order;
+    getById: async (orderId: string): Promise<OrderDetails | null> => {
+      const { data, error } = await supabase.from('orders').select('*').eq('order_id', orderId).maybeSingle();
+      if (error || !data) return null;
+      return mapOrder(data);
     },
-    delete: (orderId: string) => {
-      const idx = this.data.orders.findIndex((o) => o.orderId === orderId);
-      if (idx === -1) return false;
-      this.data.orders.splice(idx, 1);
-      this.persist();
 
-      // Sync to Supabase
-      if (isSupabaseConfigured() && supabase) {
-        supabase.from('orders').delete().eq('order_id', orderId).then();
+    create: async (order: OrderDetails): Promise<OrderDetails | null> => {
+      const { data, error } = await supabase.from('orders').insert({
+        order_id: order.orderId,
+        customer_name: order.customerName,
+        phone: order.phone,
+        email: order.email,
+        address: order.address,
+        city: order.city,
+        delivery_method: order.deliveryMethod,
+        payment_method: order.paymentMethod,
+        items: order.items,
+        subtotal: order.subtotal,
+        delivery_fee: order.deliveryFee,
+        discount: order.discount,
+        total: order.total,
+        status: order.status || 'Pending',
+        order_date: order.orderDate,
+        notes: order.notes,
+      }).select().single();
+
+      if (error) {
+        console.error('Error creating order in DB:', error.message);
+        return null;
       }
 
-      return true;
+      // Upsert customer automatically
+      await supabase.from('customers').upsert({
+        id: `cust-${order.phone.replace(/\D/g, '')}`,
+        name: order.customerName,
+        phone: order.phone,
+        email: order.email || 'N/A',
+        city: order.city,
+        address: order.address,
+        total_orders: 1,
+        total_spent: order.total,
+        last_order_date: order.orderDate,
+      }, { onConflict: 'phone' });
+
+      return mapOrder(data);
+    },
+
+    updateStatus: async (orderId: string, status: OrderDetails['status']): Promise<OrderDetails | null> => {
+      const { data, error } = await supabase.from('orders').update({ status }).eq('order_id', orderId).select().single();
+      if (error) {
+        console.error('Error updating order status in DB:', error.message);
+        return null;
+      }
+      return mapOrder(data);
+    },
+
+    delete: async (orderId: string): Promise<boolean> => {
+      const { error } = await supabase.from('orders').delete().eq('order_id', orderId);
+      return !error;
     },
   };
 
   // --- CUSTOMERS ---
   public customers = {
-    getAll: () => this.data.customers,
-    upsertFromOrder: (order: OrderDetails) => {
-      const existing = this.data.customers.find(
-        (c) => c.phone === order.phone || (order.email && c.email === order.email)
-      );
-
-      if (existing) {
-        existing.totalOrders += 1;
-        existing.totalSpent += order.total;
-        existing.lastOrderDate = order.orderDate;
-        existing.address = order.address;
-        existing.city = order.city;
-      } else {
-        const newCust: AdminCustomer = {
-          id: `cust-${Date.now()}`,
-          name: order.customerName,
-          phone: order.phone,
-          email: order.email || 'N/A',
-          city: order.city,
-          address: order.address,
-          totalOrders: 1,
-          totalSpent: order.total,
-          lastOrderDate: order.orderDate,
-        };
-        this.data.customers.unshift(newCust);
+    getAll: async (): Promise<AdminCustomer[]> => {
+      const { data, error } = await supabase.from('customers').select('*');
+      if (error) {
+        console.error('Error fetching customers from DB:', error.message);
+        return [];
       }
-      this.persist();
+      return (data || []).map(mapCustomer);
     },
   };
 
   // --- COUPONS ---
   public coupons = {
-    getAll: () => this.data.coupons,
-    getByCode: (code: string) =>
-      this.data.coupons.find(
-        (c) => c.code.toUpperCase() === code.toUpperCase() && c.isActive
-      ),
-    create: (coupon: AdminCoupon) => {
-      this.data.coupons.unshift(coupon);
-      this.persist();
-      return coupon;
+    getAll: async (): Promise<AdminCoupon[]> => {
+      const { data, error } = await supabase.from('coupons').select('*');
+      if (error) {
+        console.error('Error fetching coupons from DB:', error.message);
+        return [];
+      }
+      return (data || []).map(mapCoupon);
     },
-    delete: (id: string) => {
-      const idx = this.data.coupons.findIndex((c) => c.id === id);
-      if (idx === -1) return false;
-      this.data.coupons.splice(idx, 1);
-      this.persist();
-      return true;
+
+    getByCode: async (code: string): Promise<AdminCoupon | null> => {
+      const { data, error } = await supabase
+        .from('coupons')
+        .select('*')
+        .ilike('code', code.trim().toUpperCase())
+        .eq('is_active', true)
+        .maybeSingle();
+
+      if (error || !data) return null;
+      return mapCoupon(data);
+    },
+
+    create: async (coupon: AdminCoupon): Promise<AdminCoupon | null> => {
+      const { data, error } = await supabase.from('coupons').upsert({
+        id: coupon.id,
+        code: coupon.code.toUpperCase().trim(),
+        discount_percent: coupon.discountPercent,
+        min_order_amount: coupon.minOrderAmount,
+        usage_count: coupon.usageCount || 0,
+        is_active: coupon.isActive ?? true,
+        expiry_date: coupon.expiryDate,
+      }).select().single();
+
+      if (error) {
+        console.error('Error creating coupon in DB:', error.message);
+        return null;
+      }
+      return mapCoupon(data);
+    },
+
+    delete: async (id: string): Promise<boolean> => {
+      const { error } = await supabase.from('coupons').delete().eq('id', id);
+      return !error;
     },
   };
 
   // --- SETTINGS ---
   public settings = {
-    get: () => this.data.settings,
-    update: (newSettings: Partial<StoreSettings>) => {
-      this.data.settings = { ...this.data.settings, ...newSettings };
-      this.persist();
+    get: async (): Promise<StoreSettings | null> => {
+      const { data, error } = await supabase.from('store_settings').select('*').limit(1).maybeSingle();
+      if (error || !data) return null;
+      return mapSettings(data);
+    },
 
-      // Sync to Supabase
-      if (isSupabaseConfigured() && supabase) {
-        supabase.from('store_settings').update({
-          store_name: this.data.settings.storeName,
-          hotline: this.data.settings.hotline,
-          whatsapp: this.data.settings.whatsapp,
-          email: this.data.settings.email,
-          address: this.data.settings.address,
-          delivery_dhaka: this.data.settings.deliveryDhaka,
-          delivery_outside: this.data.settings.deliveryOutside,
-          free_shipping_threshold: this.data.settings.freeShippingThreshold,
-          meta_pixel_id: this.data.settings.metaPixelId,
-          is_store_open: this.data.settings.isStoreOpen,
-          announcement_text: this.data.settings.announcementText,
-        }).eq('id', 1).then();
+    update: async (newSettings: Partial<StoreSettings>): Promise<StoreSettings | null> => {
+      const { data, error } = await supabase.from('store_settings').upsert({
+        id: 1,
+        store_name: newSettings.storeName,
+        hotline: newSettings.hotline,
+        whatsapp: newSettings.whatsapp,
+        email: newSettings.email,
+        address: newSettings.address,
+        delivery_dhaka: newSettings.deliveryDhaka,
+        delivery_outside: newSettings.deliveryOutside,
+        free_shipping_threshold: newSettings.freeShippingThreshold,
+        meta_pixel_id: newSettings.metaPixelId,
+        is_store_open: newSettings.isStoreOpen,
+        announcement_text: newSettings.announcementText,
+        updated_at: new Date().toISOString(),
+      }).select().single();
+
+      if (error) {
+        console.error('Error updating store_settings in DB:', error.message);
+        return null;
       }
-
-      return this.data.settings;
+      return mapSettings(data);
     },
   };
 
   // --- CONTACT MESSAGES ---
   public messages = {
-    getAll: () => this.data.messages,
-    create: (msg: ContactMessage) => {
-      this.data.messages.unshift(msg);
-      this.persist();
+    getAll: async (): Promise<ContactMessage[]> => {
+      const { data, error } = await supabase.from('contact_messages').select('*').order('created_at', { ascending: false });
+      if (error) return [];
+      return data || [];
+    },
 
-      // Sync to Supabase
-      if (isSupabaseConfigured() && supabase) {
-        supabase.from('contact_messages').insert({
-          id: msg.id,
-          name: msg.name,
-          phone: msg.phone,
-          email: msg.email,
-          subject: msg.subject,
-          message: msg.message,
-        }).then();
-      }
-
-      return msg;
+    create: async (msg: ContactMessage): Promise<boolean> => {
+      const { error } = await supabase.from('contact_messages').insert({
+        id: msg.id,
+        name: msg.name,
+        phone: msg.phone,
+        email: msg.email,
+        subject: msg.subject,
+        message: msg.message,
+      });
+      return !error;
     },
   };
 
   // --- NEWSLETTER SUBSCRIBERS ---
   public subscribers = {
-    getAll: () => this.data.subscribers,
-    create: (email: string) => {
-      const existing = this.data.subscribers.find(
-        (s) => s.email.toLowerCase() === email.toLowerCase()
-      );
-      if (existing) return existing;
-      const newSub: NewsletterSubscriber = {
+    getAll: async (): Promise<NewsletterSubscriber[]> => {
+      const { data, error } = await supabase.from('newsletter_subscribers').select('*').order('subscribed_at', { ascending: false });
+      if (error) return [];
+      return (data || []).map((s) => ({
+        id: s.id,
+        email: s.email,
+        subscribedAt: s.subscribed_at,
+      }));
+    },
+
+    create: async (email: string): Promise<boolean> => {
+      const { error } = await supabase.from('newsletter_subscribers').upsert({
         id: `sub-${Date.now()}`,
-        email: email.toLowerCase(),
-        subscribedAt: new Date().toLocaleDateString('bn-BD'),
-      };
-      this.data.subscribers.unshift(newSub);
-      this.persist();
-
-      // Sync to Supabase
-      if (isSupabaseConfigured() && supabase) {
-        supabase.from('newsletter_subscribers').insert({
-          id: newSub.id,
-          email: newSub.email,
-        }).then();
-      }
-
-      return newSub;
+        email: email.toLowerCase().trim(),
+      }, { onConflict: 'email' });
+      return !error;
     },
   };
 }
 
-export const db = new JSONDatabase();
+export const db = new SupabaseDatabase();

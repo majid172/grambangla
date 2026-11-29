@@ -1,10 +1,12 @@
-﻿'use client';
+'use client';
 
 import React, { useState } from 'react';
 import { MessageCircle, X, Send, Leaf } from 'lucide-react';
 import { trackContact } from '@/lib/fpixel';
+import { useSettings } from '@/context/SettingsContext';
 
 export default function WhatsAppButton() {
+  const { settings } = useSettings();
   const [isOpen, setIsOpen] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -12,7 +14,9 @@ export default function WhatsAppButton() {
     e.preventDefault();
     trackContact('whatsapp', 'floating_widget');
     const encoded = encodeURIComponent(message || 'হ্যালো গ্রামবাংলা, আমি কিছু তথ্য জানতে চাচ্ছি।');
-    window.open(`https://wa.me/8801312617206?text=${encoded}`, '_blank');
+    const cleanNum = (settings.whatsapp || '01700123456').replace(/\D/g, '');
+    const fullNum = cleanNum.startsWith('88') ? cleanNum : `88${cleanNum}`;
+    window.open(`https://wa.me/${fullNum}?text=${encoded}`, '_blank');
     setMessage('');
     setIsOpen(false);
   };

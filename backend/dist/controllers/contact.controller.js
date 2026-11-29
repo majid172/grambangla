@@ -1,8 +1,8 @@
 import { db } from '../storage/db.js';
 // GET /api/customers (Admin)
-export const getCustomers = (_req, res) => {
+export const getCustomers = async (_req, res) => {
     try {
-        const customers = db.customers.getAll();
+        const customers = await db.customers.getAll();
         res.json({ success: true, count: customers.length, data: customers });
     }
     catch (error) {
@@ -10,7 +10,7 @@ export const getCustomers = (_req, res) => {
     }
 };
 // POST /api/contact
-export const submitContactMessage = (req, res) => {
+export const submitContactMessage = async (req, res) => {
     try {
         const { name, phone, email, subject, message } = req.body;
         if (!name || !phone || !message) {
@@ -20,7 +20,7 @@ export const submitContactMessage = (req, res) => {
             id: `msg-${Date.now()}`,
             name,
             phone,
-            email,
+            email: email || '',
             subject: subject || 'সাধারণ বার্তা',
             message,
             createdAt: new Date().toLocaleDateString('bn-BD', {
@@ -29,7 +29,7 @@ export const submitContactMessage = (req, res) => {
                 year: 'numeric',
             }),
         };
-        db.messages.create(newMsg);
+        await db.messages.create(newMsg);
         res.status(201).json({ success: true, message: 'বার্তা সফলভাবে পাঠানো হয়েছে!', data: newMsg });
     }
     catch (error) {
@@ -37,14 +37,14 @@ export const submitContactMessage = (req, res) => {
     }
 };
 // POST /api/newsletter
-export const subscribeNewsletter = (req, res) => {
+export const subscribeNewsletter = async (req, res) => {
     try {
         const { email } = req.body;
         if (!email || !email.includes('@')) {
             return res.status(400).json({ success: false, message: 'A valid email is required' });
         }
-        const sub = db.subscribers.create(email);
-        res.status(201).json({ success: true, message: 'নিউজলেটারে সাবস্ক্রিপশন সফল হয়েছে!', data: sub });
+        await db.subscribers.create(email);
+        res.status(201).json({ success: true, message: 'নিউজলেটারে সাবস্ক্রিপশন সফল হয়েছে!' });
     }
     catch (error) {
         res.status(500).json({ success: false, message: 'Failed to subscribe', error });

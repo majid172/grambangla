@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import FacebookPixel from "@/components/FacebookPixel";
 import TopProgressBar from "@/components/TopProgressBar";
+import { SettingsProvider } from "@/context/SettingsContext";
 
 export const metadata: Metadata = {
   title: "গ্রামবাংলা | খাঁটি খাবার, বাংলার স্বাদ - গ্রামবাংলা Organic Food",
@@ -37,7 +38,9 @@ export default function RootLayout({
       >
         <TopProgressBar />
         <FacebookPixel />
-        {children}
+        <SettingsProvider>
+          {children}
+        </SettingsProvider>
       </body>
     </html>
   );
