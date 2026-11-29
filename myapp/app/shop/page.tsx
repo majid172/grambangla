@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { CartProvider, useCart } from '@/context/CartContext';
 import { useSettings } from '@/context/SettingsContext';
 import { api } from '@/lib/api';
@@ -41,6 +42,7 @@ import {
 
 function ShopContent() {
   const { settings } = useSettings();
+  const searchParams = useSearchParams();
   const {
     addToCart,
     toggleWishlist,
@@ -50,7 +52,7 @@ function ShopContent() {
 
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedDistricts, setSelectedDistricts] = useState<string[]>([]);
-  const [maxPrice, setMaxPrice] = useState<number>(1200);
+  const [maxPrice, setMaxPrice] = useState<number>(3000);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'featured' | 'price-low' | 'price-high' | 'rating' | 'discount'>('featured');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -58,10 +60,30 @@ function ShopContent() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
 
+  // Calculate dynamic maximum price from database products
+  const maxDbPrice = useMemo(() => {
+    if (products.length === 0) return 3000;
+    const max = Math.max(...products.map(p => p.price || 0));
+    return Math.max(2000, Math.ceil(max / 500) * 500);
+  }, [products]);
+
+  // Synchronize URL search params (?category=..., ?search=...)
+  useEffect(() => {
+    const urlCat = searchParams.get('category');
+    const urlSearch = searchParams.get('search');
+    if (urlCat) setSelectedCategory(urlCat);
+    if (urlSearch) setSearchQuery(urlSearch);
+  }, [searchParams]);
+
   useEffect(() => {
     Promise.all([api.products.getAll(), api.categories.getAll()]).then(([prods, cats]) => {
       setProducts(prods);
       setCategories(cats);
+      if (prods.length > 0) {
+        const highest = Math.max(...prods.map(p => p.price || 0));
+        const ceiling = Math.max(2000, Math.ceil(highest / 500) * 500);
+        setMaxPrice(ceiling);
+      }
     });
   }, []);
 
@@ -85,7 +107,7 @@ function ShopContent() {
   const handleResetFilters = () => {
     setSelectedCategory('all');
     setSelectedDistricts([]);
-    setMaxPrice(1200);
+    setMaxPrice(maxDbPrice);
     setSearchQuery('');
     setSortBy('featured');
   };
@@ -95,30 +117,30 @@ function ShopContent() {
       // Category match
       const matchesCategory = selectedCategory === 'all' || product.category === selectedCategory;
 
-      // Price match
-      const matchesPrice = product.price <= maxPrice;
+      // Price match (safe against undefined / high prices)
+      const matchesPrice = !maxPrice || (product.price || 0) <= maxPrice;
 
-      // District match
+      // District match (safe against undefined sourceLocation)
       const matchesDistrict = selectedDistricts.length === 0 ||
-        selectedDistricts.some(dist => product.sourceLocation.includes(dist));
+        selectedDistricts.some(dist => (product.sourceLocation || '').includes(dist));
 
-      // Search match
+      // Search match (safe against undefined strings)
       const q = searchQuery.toLowerCase().trim();
       const matchesSearch = !q ||
-        product.nameBn.toLowerCase().includes(q) ||
-        product.nameEn.toLowerCase().includes(q) ||
-        product.sourceLocation.toLowerCase().includes(q) ||
-        product.shortDescBn.toLowerCase().includes(q);
+        (product.nameBn || '').toLowerCase().includes(q) ||
+        (product.nameEn || '').toLowerCase().includes(q) ||
+        (product.sourceLocation || '').toLowerCase().includes(q) ||
+        (product.shortDescBn || '').toLowerCase().includes(q);
 
       return matchesCategory && matchesPrice && matchesDistrict && matchesSearch;
     }).sort((a, b) => {
-      if (sortBy === 'price-low') return a.price - b.price;
-      if (sortBy === 'price-high') return b.price - a.price;
-      if (sortBy === 'rating') return b.rating - a.rating;
+      if (sortBy === 'price-low') return (a.price || 0) - (b.price || 0);
+      if (sortBy === 'price-high') return (b.price || 0) - (a.price || 0);
+      if (sortBy === 'rating') return (b.rating || 0) - (a.rating || 0);
       if (sortBy === 'discount') return (b.discountPercent || 0) - (a.discountPercent || 0);
       return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
     });
-  }, [selectedCategory, maxPrice, selectedDistricts, searchQuery, sortBy]);
+  }, [selectedCategory, maxPrice, selectedDistricts, searchQuery, sortBy, products]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F0]">
@@ -198,6 +220,7 @@ function ShopContent() {
 
                   {categories.map((cat) => {
                     const isSelected = selectedCategory === cat.slug;
+                    const catCount = products.filter(p => p.category === cat.slug).length;
                     return (
                       <button
                         key={cat.id}
@@ -208,7 +231,7 @@ function ShopContent() {
                           }`}
                       >
                         <span className="truncate pr-2">{cat.nameBn}</span>
-                        <span className="text-[10px] opacity-75">{cat.itemCount}</span>
+                        <span className="text-[10px] opacity-75">{catCount}</span>
                       </button>
                     );
                   })}
@@ -227,13 +250,13 @@ function ShopContent() {
                     <span className="bg-[#E5B83F]/20 text-[#8B6E1A] px-2.5 py-1 rounded-lg">
                       সর্বোচ্চ ৳{maxPrice}
                     </span>
-                    <span>৳১,২০০</span>
+                    <span>৳{maxDbPrice}</span>
                   </div>
 
                   <input
                     type="range"
                     min="100"
-                    max="1200"
+                    max={maxDbPrice}
                     step="50"
                     value={maxPrice}
                     onChange={(e) => setMaxPrice(Number(e.target.value))}
@@ -394,14 +417,14 @@ function ShopContent() {
                     </span>
                   ))}
 
-                  {maxPrice < 1200 && (
+                  {maxPrice < maxDbPrice && (
                     <span className="inline-flex items-center gap-1 bg-gray-100 text-gray-700 px-2.5 py-1 rounded-full font-bold">
                       সর্বোচ্চ ৳{maxPrice}
-                      <X className="w-3 h-3 cursor-pointer" onClick={() => setMaxPrice(1200)} />
+                      <X className="w-3 h-3 cursor-pointer" onClick={() => setMaxPrice(maxDbPrice)} />
                     </span>
                   )}
 
-                  {(selectedCategory !== 'all' || selectedDistricts.length > 0 || maxPrice < 1200 || searchQuery) && (
+                  {(selectedCategory !== 'all' || selectedDistricts.length > 0 || maxPrice < maxDbPrice || searchQuery) && (
                     <button
                       onClick={handleResetFilters}
                       className="text-xs text-rose-600 hover:underline font-bold ml-auto flex items-center gap-1"
@@ -579,16 +602,20 @@ function ShopContent() {
                   >
                     সব পণ্য ({products.length})
                   </button>
-                  {categories.map(cat => (
-                    <button
-                      key={cat.id}
-                      onClick={() => { setSelectedCategory(cat.slug); setMobileFilterOpen(false); }}
-                      className={`w-full text-left px-3 py-2 rounded-xl ${selectedCategory === cat.slug ? 'bg-[#244C32] text-white font-bold' : 'text-gray-700'
-                        }`}
-                    >
-                      {cat.nameBn} ({cat.itemCount})
-                    </button>
-                  ))}
+                  {categories.map(cat => {
+                    const catCount = products.filter(p => p.category === cat.slug).length;
+                    return (
+                      <button
+                        key={cat.id}
+                        onClick={() => { setSelectedCategory(cat.slug); setMobileFilterOpen(false); }}
+                        className={`w-full text-left px-3 py-2 rounded-xl flex items-center justify-between ${selectedCategory === cat.slug ? 'bg-[#244C32] text-white font-bold' : 'text-gray-700'
+                          }`}
+                      >
+                        <span>{cat.nameBn}</span>
+                        <span className="text-[10px] opacity-75">{catCount}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -598,7 +625,7 @@ function ShopContent() {
                 <input
                   type="range"
                   min="100"
-                  max="1200"
+                  max={maxDbPrice}
                   step="50"
                   value={maxPrice}
                   onChange={(e) => setMaxPrice(Number(e.target.value))}
@@ -655,7 +682,9 @@ function ShopContent() {
 export default function ShopPage() {
   return (
     <CartProvider>
-      <ShopContent />
+      <Suspense fallback={<div className="min-h-screen bg-[#FAF8F0]" />}>
+        <ShopContent />
+      </Suspense>
     </CartProvider>
   );
 }
