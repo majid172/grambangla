@@ -48,7 +48,8 @@ import {
   ChevronDown,
   Bell,
   RefreshCw,
-  Edit3
+  Edit3,
+  Upload
 } from 'lucide-react';
 
 export default function AdminPage() {
@@ -108,6 +109,7 @@ export default function AdminPage() {
   const [newProdInStock, setNewProdInStock] = useState<boolean>(true);
   const [newProdShortDesc, setNewProdShortDesc] = useState<string>('');
   const [newProdImage, setNewProdImage] = useState('https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=800&q=80');
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   // New Coupon Form State
   const [newCpnCode, setNewCpnCode] = useState('');
@@ -246,6 +248,73 @@ export default function AdminPage() {
     setNewProdShortDesc(p.shortDescBn || '');
     setNewProdImage(p.image);
     setIsAddProductOpen(true);
+  };
+
+  // Handle local image file upload & client-side optimization
+  const handleImageFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      showToast('অনুগ্রহ করে একটি ছবি ফাইল (JPG, PNG, WebP) নির্বাচন করুন!');
+      return;
+    }
+
+    if (file.size > 8 * 1024 * 1024) {
+      showToast('ছবির সাইজ সর্বোচ্চ 8MB হতে পারে!');
+      return;
+    }
+
+    setIsUploadingImage(true);
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const dataUrl = event.target?.result as string;
+
+      // Optimize image resolution for lightning fast loading
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_WIDTH = 900;
+        const MAX_HEIGHT = 900;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height) {
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+        } else {
+          if (height > MAX_HEIGHT) {
+            width = Math.round((width * MAX_HEIGHT) / height);
+            height = MAX_HEIGHT;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressed = canvas.toDataURL('image/webp', 0.85);
+          setNewProdImage(compressed);
+        } else {
+          setNewProdImage(dataUrl);
+        }
+        setIsUploadingImage(false);
+        showToast('ছবি সফলভাবে আপলোড করা হয়েছে!');
+      };
+      img.onerror = () => {
+        setNewProdImage(dataUrl);
+        setIsUploadingImage(false);
+      };
+      img.src = dataUrl;
+    };
+    reader.onerror = () => {
+      setIsUploadingImage(false);
+      showToast('ছবি পড়তে ত্রুটি হয়েছে!');
+    };
+    reader.readAsDataURL(file);
   };
 
   // Handle Save Product (Add or Edit)
@@ -1837,27 +1906,86 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">উৎস / জেলা</label>
-                  <input
-                    type="text"
-                    value={newProdLocation}
-                    onChange={(e) => setNewProdLocation(e.target.value)}
-                    placeholder="যেমন: পাবনা, সিরাজগঞ্জ"
-                    className="w-full text-xs bg-gray-50 border border-gray-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#244C32]"
-                  />
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">উৎস / জেলা</label>
+                <input
+                  type="text"
+                  value={newProdLocation}
+                  onChange={(e) => setNewProdLocation(e.target.value)}
+                  placeholder="যেমন: পাবনা, সিরাজগঞ্জ, সুন্দরবন"
+                  className="w-full text-xs bg-gray-50 border border-gray-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#244C32]"
+                />
+              </div>
+
+              {/* Product Picture Upload & URL Section */}
+              <div className="p-3.5 bg-gray-50 rounded-2xl border border-gray-200 space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-bold text-gray-700">পণ্যের ছবি (Product Image)</label>
+                  <span className="text-[11px] text-gray-500">ডিভাইস থেকে আপলোড বা লিংক</span>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">ছবির ইউআরএল</label>
-                  <input
-                    type="text"
-                    value={newProdImage}
-                    onChange={(e) => setNewProdImage(e.target.value)}
-                    className="w-full text-xs bg-gray-50 border border-gray-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#244C32]"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {/* Option 1: File Upload */}
+                  <div>
+                    <label className="block text-[11px] font-bold text-gray-600 mb-1">
+                      ছবি আপলোড করুন (Upload Image)
+                    </label>
+                    <label className="flex items-center justify-center gap-2 w-full h-10 px-3 border border-dashed border-[#244C32]/40 hover:border-[#244C32] bg-white hover:bg-emerald-50/40 rounded-xl cursor-pointer text-xs font-semibold text-[#244C32] transition-colors">
+                      <Upload className="w-3.5 h-3.5 text-[#244C32]" />
+                      <span>{isUploadingImage ? 'আপলোড হচ্ছে...' : 'ছবি ফাইল বেছে নিন'}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageFileUpload}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+
+                  {/* Option 2: Image URL */}
+                  <div>
+                    <label className="block text-[11px] font-bold text-gray-600 mb-1">
+                      ছবির ইউআরএল (Image URL)
+                    </label>
+                    <input
+                      type="text"
+                      value={newProdImage}
+                      onChange={(e) => setNewProdImage(e.target.value)}
+                      placeholder="https://..."
+                      className="w-full h-10 text-xs bg-white border border-gray-300 rounded-xl px-3 focus:outline-none focus:border-[#244C32]"
+                    />
+                  </div>
                 </div>
+
+                {/* Image Live Preview */}
+                {newProdImage && (
+                  <div className="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-gray-200">
+                    <img
+                      src={newProdImage}
+                      alt="Product Preview"
+                      className="w-12 h-12 rounded-lg object-cover border border-gray-100 shrink-0"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=400&q=80';
+                      }}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-bold text-gray-800 flex items-center gap-1.5">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>ছবি যুক্ত হয়েছে</span>
+                      </p>
+                      <p className="text-[11px] text-gray-500 truncate mt-0.5">
+                        {newProdImage.startsWith('data:') ? 'ডিভাইস থেকে আপলোডকৃত ছবি' : newProdImage}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setNewProdImage('')}
+                      className="text-xs text-rose-500 hover:text-rose-700 px-2 py-1 rounded hover:bg-rose-50 cursor-pointer font-semibold"
+                    >
+                      রিমুভ
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div>
