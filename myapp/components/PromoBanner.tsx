@@ -1,11 +1,13 @@
-﻿'use client';
+'use client';
 
 import React from 'react';
 import { ShoppingBag, Sparkles, Tag, ArrowRight } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import { useSettings } from '@/context/SettingsContext';
 
 export default function PromoBanner() {
   const { applyCoupon } = useCart();
+  const { settings } = useSettings();
 
   return (
     <section className="py-12 bg-[#FAF8F0]">
@@ -62,7 +64,7 @@ export default function PromoBanner() {
                 <ArrowRight className="w-4 h-4" />
               </a>
               <span className="text-xs text-gray-300 mt-2 font-medium">
-                *৳২,০০০ এর অর্ডারে সারা দেশে ডেলিভারি ফ্রি
+                *৳{(settings.freeShippingThreshold || 2000).toLocaleString('bn-BD')} এর অর্ডারে সারা দেশে ডেলিভারি ফ্রি
               </span>
             </div>
 

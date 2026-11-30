@@ -223,7 +223,7 @@ export default function CheckoutModal() {
                     className="hidden"
                   />
                   <div className="font-bold text-xs sm:text-sm text-[#244C32]">ঢাকা সিটির ভেতরে</div>
-                  <div className="text-xs text-gray-500 mt-1">চার্জ: ৳৭০ (২৪-৪৮ ঘণ্টা)</div>
+                  <div className="text-xs text-gray-500 mt-1">চার্জ: ৳{dhakaFee} (২৪-৪৮ ঘণ্টা)</div>
                 </label>
 
                 <label className={`cursor-pointer p-3.5 rounded-xl border flex flex-col justify-between transition-all ${
@@ -237,14 +237,14 @@ export default function CheckoutModal() {
                     className="hidden"
                   />
                   <div className="font-bold text-xs sm:text-sm text-[#244C32]">ঢাকার বাইরে (সারা দেশ)</div>
-                  <div className="text-xs text-gray-500 mt-1">চার্জ: ৳১৩০ (২-৩ দিন)</div>
+                  <div className="text-xs text-gray-500 mt-1">চার্জ: ৳{outsideFee} (২-৩ দিন)</div>
                 </label>
               </div>
 
-              {cartTotal >= 2000 && (
+              {cartTotal >= freeThreshold && (
                 <div className="text-xs font-bold text-emerald-800 bg-emerald-100/70 p-2 rounded-lg flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-700" />
-                  <span>৳২০০০+ শপিংয়ে আপনার ডেলিভারি চার্জ সম্পূর্ণ ফ্রি!</span>
+                  <span>৳{freeThreshold}+ শপিংয়ে আপনার ডেলিভারি চার্জ সম্পূর্ণ ফ্রি!</span>
                 </div>
               )}
             </div>

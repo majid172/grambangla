@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
+import { useSettings } from '@/context/SettingsContext';
 import { trackInitiateCheckout } from '@/lib/fpixel';
 import {
   X,
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react';
 
 export default function CartDrawer() {
+  const { settings } = useSettings();
   const {
     cart,
     isCartOpen,
@@ -37,7 +39,7 @@ export default function CartDrawer() {
 
   if (!isCartOpen) return null;
 
-  const FREE_SHIPPING_THRESHOLD = 2000;
+  const FREE_SHIPPING_THRESHOLD = settings.freeShippingThreshold || 2000;
   const progressPercent = Math.min(100, Math.round((cartTotal / FREE_SHIPPING_THRESHOLD) * 100));
   const remainingForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - cartTotal);
 

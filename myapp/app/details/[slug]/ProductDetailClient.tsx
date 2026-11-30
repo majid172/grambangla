@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Product } from '@/types';
 import { CartProvider, useCart } from '@/context/CartContext';
+import { useSettings } from '@/context/SettingsContext';
 import { trackViewContent, trackContact } from '@/lib/fpixel';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -48,6 +49,7 @@ interface ProductDetailClientProps {
 }
 
 function ProductDetailContent({ product, relatedProducts }: ProductDetailClientProps) {
+  const { settings } = useSettings();
   const {
     addToCart,
     toggleWishlist,
@@ -333,11 +335,11 @@ function ProductDetailContent({ product, relatedProducts }: ProductDetailClientP
                   <div className="mt-4 p-4 rounded-2xl bg-[#FAF8F0] border border-[#244C32]/10 space-y-2 text-xs text-gray-700">
                     <div className="flex items-center gap-2 font-bold text-[#244C32]">
                       <Truck className="w-4 h-4 text-emerald-600" />
-                      <span>ডেলিভারি তথ্য: ঢাকা সিটিতে ২৪-৪৮ ঘণ্টা (৳৭০), ঢাকার বাইরে ২-৩ দিন (৳১৩০)</span>
+                      <span>ডেলিভারি তথ্য: ঢাকা সিটিতে ২৪-৪৮ ঘণ্টা (৳{settings.deliveryDhaka ?? 70}), ঢাকার বাইরে ২-৩ দিন (৳{settings.deliveryOutside ?? 130})</span>
                     </div>
                     <div className="flex items-center gap-2 font-semibold text-emerald-800">
                       <Sparkles className="w-4 h-4 text-[#E5B83F]" />
-                      <span>৳২,০০০ এর অর্ডারে সারা দেশে ডেলিভারি সম্পূর্ণ ফ্রি!</span>
+                      <span>৳{(settings.freeShippingThreshold ?? 2000).toLocaleString('bn-BD')} এর অর্ডারে সারা দেশে ডেলিভারি সম্পূর্ণ ফ্রি!</span>
                     </div>
                     <div className="flex items-center gap-2 text-gray-600">
                       <RotateCcw className="w-4 h-4 text-emerald-600" />
