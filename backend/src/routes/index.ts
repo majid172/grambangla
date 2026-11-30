@@ -1,4 +1,4 @@
-﻿import { Router, Request, Response } from 'express';
+import { Router, Request, Response } from 'express';
 import productRoutes from './product.routes.js';
 import categoryRoutes from './category.routes.js';
 import orderRoutes from './order.routes.js';
