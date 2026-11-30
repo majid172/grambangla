@@ -4,6 +4,7 @@ import { useEffect, Suspense } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import Script from 'next/script';
 import { FB_PIXEL_ID, pageview } from '@/lib/fpixel';
+import { useSettings } from '@/context/SettingsContext';
 
 function FacebookPixelTracking() {
   const pathname = usePathname();
@@ -17,8 +18,8 @@ function FacebookPixelTracking() {
 }
 
 export default function FacebookPixel() {
-  // Use user-defined Pixel ID from environment variable, or fallback to default placeholder
-  const pixelId = FB_PIXEL_ID || '123456789012345';
+  const { settings } = useSettings();
+  const pixelId = settings.metaPixelId || FB_PIXEL_ID || '1689196046076179';
 
   return (
     <>

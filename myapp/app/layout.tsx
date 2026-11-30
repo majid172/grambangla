@@ -37,8 +37,8 @@ export default function RootLayout({
         className="min-h-screen flex flex-col bg-[#FAF8F0] text-[#252B25] antialiased selection:bg-[#E5B83F]/30 selection:text-[#244C32]"
       >
         <TopProgressBar />
-        <FacebookPixel />
         <SettingsProvider>
+          <FacebookPixel />
           {children}
         </SettingsProvider>
       </body>
