@@ -1,4 +1,4 @@
-﻿import { Router } from 'express';
+﻿import { Router, Request, Response } from 'express';
 import productRoutes from './product.routes.js';
 import categoryRoutes from './category.routes.js';
 import orderRoutes from './order.routes.js';
@@ -10,7 +10,7 @@ import authRoutes from './auth.routes.js';
 
 const router = Router();
 
-router.get('/health', (_req, res) => {
+router.get('/health', (_req: Request, res: Response) => {
   res.json({
     status: 'healthy',
     service: 'গ্রামবাংলা E-commerce API',

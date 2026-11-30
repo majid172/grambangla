@@ -6,7 +6,7 @@ import { config } from './config/index.js';
 const app = express();
 // Middlewares
 app.use(cors({
-    origin: '*', // Allows Next.js frontend or local testing
+    origin: '*',
     credentials: true,
 }));
 app.use(express.json());
@@ -14,9 +14,7 @@ app.use(express.urlencoded({ extended: true }));
 if (config.nodeEnv !== 'test') {
     app.use(morgan('dev'));
 }
-// API Routes
 app.use('/api', apiRoutes);
-// Root Welcome Route
 app.get('/', (_req, res) => {
     res.json({
         message: 'Welcome to গ্রামবাংলা (GramBangla) Organic Food API Service',
@@ -35,17 +33,15 @@ app.get('/', (_req, res) => {
         },
     });
 });
-// 404 Handler
 app.use((_req, res) => {
     res.status(404).json({ success: false, message: 'Endpoint not found' });
 });
-// Global Error Handler
 app.use((err, _req, res, _next) => {
     console.error('Unhandled server error:', err);
     res.status(500).json({
         success: false,
         message: 'Internal server error',
-        error: config.nodeEnv === 'development' ? err.message : undefined,
+        error: config.nodeEnv == 'development' ? err.message : undefined,
     });
 });
 export default app;
