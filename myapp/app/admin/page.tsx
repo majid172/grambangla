@@ -49,7 +49,8 @@ import {
   Bell,
   RefreshCw,
   Edit3,
-  Upload
+  Upload,
+  ArrowLeft
 } from 'lucide-react';
 
 export default function AdminPage() {
@@ -60,7 +61,7 @@ export default function AdminPage() {
   const [authError, setAuthError] = useState('');
 
   // Navigation State
-  const [activeTab, setActiveTab] = useState<'overview' | 'orders' | 'products' | 'customers' | 'coupons' | 'settings'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'orders' | 'products' | 'customers' | 'coupons' | 'settings' | 'add-product' | 'edit-product'>('overview');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -85,7 +86,6 @@ export default function AdminPage() {
 
   // Modals
   const [selectedOrderForInvoice, setSelectedOrderForInvoice] = useState<OrderDetails | null>(null);
-  const [isAddProductOpen, setIsAddProductOpen] = useState(false);
   const [isAddCouponOpen, setIsAddCouponOpen] = useState(false);
 
   // Order Filters
@@ -216,7 +216,7 @@ export default function AdminPage() {
     }
   };
 
-  // Start Add Product Modal
+  // Start Add Product (Navigate to Add Product Page)
   const handleStartAddProduct = () => {
     setEditingProduct(null);
     setNewProdNameBn('');
@@ -230,10 +230,11 @@ export default function AdminPage() {
     setNewProdInStock(true);
     setNewProdShortDesc('গ্রামবাংলার নিজস্ব তত্ত্বাবধানে প্রস্তুত শতভাগ খাঁটি ও প্রাকৃতিক খাবার।');
     setNewProdImage('https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=800&q=80');
-    setIsAddProductOpen(true);
+    setActiveTab('add-product');
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Start Edit Product Modal
+  // Start Edit Product (Navigate to Edit Product Page)
   const handleStartEditProduct = (p: Product) => {
     setEditingProduct(p);
     setNewProdNameBn(p.nameBn);
@@ -247,7 +248,8 @@ export default function AdminPage() {
     setNewProdInStock(p.inStock ?? true);
     setNewProdShortDesc(p.shortDescBn || '');
     setNewProdImage(p.image);
-    setIsAddProductOpen(true);
+    setActiveTab('edit-product');
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Handle local image file upload & client-side optimization
@@ -364,7 +366,7 @@ export default function AdminPage() {
         console.error('Failed to update product in DB:', err);
       }
 
-      setIsAddProductOpen(false);
+      setActiveTab('products');
       setEditingProduct(null);
       showToast(`"${newProdNameBn}" সফলভাবে আপডেট করা হয়েছে!`);
     } else {
@@ -408,7 +410,7 @@ export default function AdminPage() {
         console.error('Failed to create product in DB:', err);
       }
 
-      setIsAddProductOpen(false);
+      setActiveTab('products');
       showToast(`নতুন পণ্য "${newProdNameBn}" সফলভাবে যুক্ত হয়েছে!`);
       setNewProdNameBn('');
       setNewProdNameEn('');
@@ -693,7 +695,7 @@ export default function AdminPage() {
 
             <button
               onClick={() => { setActiveTab('products'); setIsSidebarOpen(false); }}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${activeTab === 'products'
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${(activeTab === 'products' || activeTab === 'add-product' || activeTab === 'edit-product')
                 ? 'bg-white/15 text-white shadow-xs'
                 : 'text-gray-300 hover:bg-white/10 hover:text-white'
                 }`}
@@ -803,6 +805,8 @@ export default function AdminPage() {
                 {activeTab === 'overview' && 'ড্যাশবোর্ড ও বিশ্লেষণ'}
                 {activeTab === 'orders' && 'অর্ডার ব্যবস্থাপনা'}
                 {activeTab === 'products' && 'পণ্য ক্যাটালগ ও ইনভেন্টরি'}
+                {activeTab === 'add-product' && 'নতুন পণ্য যোগ'}
+                {activeTab === 'edit-product' && 'পণ্য তথ্য সম্পাদনা'}
                 {activeTab === 'customers' && 'গ্রাহক তথ্য ও হটলাইন লিডস'}
                 {activeTab === 'coupons' && 'কুপন কোড ও প্রমোশনাল ছাড়'}
                 {activeTab === 'settings' && 'স্টোর ও হটলাইন সেটিংস'}
@@ -1395,6 +1399,374 @@ export default function AdminPage() {
             </div>
           )}
 
+          {/* DEDICATED PAGE: ADD / EDIT PRODUCT */}
+          {(activeTab === 'add-product' || activeTab === 'edit-product') && (
+            <div className="space-y-6 animate-fadeIn pb-12">
+
+              {/* Page Header with Breadcrumbs and Back Button */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-gray-200/80 shadow-xs">
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2 text-xs text-gray-500">
+                    <button
+                      type="button"
+                      onClick={() => { setActiveTab('products'); setEditingProduct(null); }}
+                      className="hover:text-[#244C32] font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      <span>পণ্য ক্যাটালগ</span>
+                    </button>
+                    <span>/</span>
+                    <span className="text-[#244C32] font-bold">
+                      {activeTab === 'edit-product' ? 'পণ্য সম্পাদনা' : 'নতুন পণ্য যোগ'}
+                    </span>
+                  </div>
+
+                  <h3 className="text-xl font-black text-[#244C32] flex items-center gap-2">
+                    <Package className="w-5 h-5 text-[#E5B83F]" />
+                    <span>
+                      {activeTab === 'edit-product' ? `পণ্য সম্পাদনা: "${editingProduct?.nameBn}"` : 'নতুন পণ্য যুক্ত করুন'}
+                    </span>
+                  </h3>
+                  <p className="text-xs text-gray-500">
+                    {activeTab === 'edit-product'
+                      ? `আইডি: ${editingProduct?.id} • প্রয়োজনীয় তথ্য হালনাগাদ করে নিচে সংরক্ষণ করুন`
+                      : 'প্রয়োজনীয় তথ্য দিয়ে সরাসরি স্টোর ক্যাটালগে নতুন পণ্য যুক্ত করুন'}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => { setActiveTab('products'); setEditingProduct(null); }}
+                    className="h-10 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                  >
+                    বাতিল
+                  </button>
+                  <button
+                    type="submit"
+                    form="admin-product-form"
+                    className="h-10 px-5 bg-[#244C32] hover:bg-[#1A3824] text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer"
+                  >
+                    {activeTab === 'edit-product' ? (
+                      <>
+                        <Save className="w-4 h-4 text-[#E5B83F]" />
+                        <span>পরিবর্তন সংরক্ষণ করুন</span>
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-4 h-4 text-[#E5B83F]" />
+                        <span>পণ্য যুক্ত করুন</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Main Product Form Grid */}
+              <form id="admin-product-form" onSubmit={handleSaveProduct} className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                {/* Left 8 Cols: Main Form Details */}
+                <div className="lg:col-span-8 space-y-6">
+
+                  {/* Card 1: Basic Information */}
+                  <div className="bg-white p-6 rounded-2xl border border-gray-200/80 shadow-xs space-y-4">
+                    <div className="border-b border-gray-100 pb-3">
+                      <h4 className="font-extrabold text-sm text-[#244C32]">সাধারণ তথ্য (Basic Information)</h4>
+                      <p className="text-xs text-gray-400">পণ্যের নাম ও পরিচিতি</p>
+                    </div>
+
+                    <div className="space-y-4">
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          পণ্যের নাম (বাংলা) <span className="text-rose-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={newProdNameBn}
+                          onChange={(e) => setNewProdNameBn(e.target.value)}
+                          placeholder="যেমন: খাঁটি কাঠের ঘানিভাঙা সরিষার তেল"
+                          className="w-full text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#244C32] focus:bg-white transition-all font-semibold"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          পণ্যের নাম (English)
+                        </label>
+                        <input
+                          type="text"
+                          value={newProdNameEn}
+                          onChange={(e) => setNewProdNameEn(e.target.value)}
+                          placeholder="e.g. Pure Wood Pressed Mustard Oil"
+                          className="w-full text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#244C32] focus:bg-white transition-all"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          সংক্ষিপ্ত বিবরণ (Short Description)
+                        </label>
+                        <textarea
+                          rows={3}
+                          value={newProdShortDesc}
+                          onChange={(e) => setNewProdShortDesc(e.target.value)}
+                          placeholder="পণ্যের গুণাগুণ, বিশেষত্ব ও উপকারিতা লিখুন..."
+                          className="w-full text-xs sm:text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#244C32] focus:bg-white transition-all"
+                        ></textarea>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Card 2: Pricing & Inventory */}
+                  <div className="bg-white p-6 rounded-2xl border border-gray-200/80 shadow-xs space-y-4">
+                    <div className="border-b border-gray-100 pb-3">
+                      <h4 className="font-extrabold text-sm text-[#244C32]">মূল্য ও ইনভেন্টরি (Pricing & Stock)</h4>
+                      <p className="text-xs text-gray-400">বিক্রয় মূল্য, ডিসকাউন্ট ও স্টক নিয়ন্ত্রণ</p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          বিক্রয় মূল্য (৳) <span className="text-rose-500">*</span>
+                        </label>
+                        <input
+                          type="number"
+                          required
+                          value={newProdPrice}
+                          onChange={(e) => setNewProdPrice(Number(e.target.value))}
+                          className="w-full text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#244C32] focus:bg-white font-bold text-[#244C32]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          আসল মূল্য (ছাড়ের পূর্বে ৳)
+                        </label>
+                        <input
+                          type="number"
+                          value={newProdOriginalPrice}
+                          onChange={(e) => setNewProdOriginalPrice(Number(e.target.value))}
+                          className="w-full text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#244C32] focus:bg-white text-gray-500"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          পরিমাপ / Unit (যেমন: ১ লিটার, ৫০০ গ্রাম)
+                        </label>
+                        <input
+                          type="text"
+                          value={newProdUnit}
+                          onChange={(e) => setNewProdUnit(e.target.value)}
+                          placeholder="১ লিটার / ৫০০ গ্রাম / ১ কেজি"
+                          className="w-full text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#244C32] focus:bg-white"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          স্টক পরিমাণ (Available Units)
+                        </label>
+                        <input
+                          type="number"
+                          value={newProdStockCount}
+                          onChange={(e) => setNewProdStockCount(Number(e.target.value))}
+                          className="w-full text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#244C32] focus:bg-white"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Card 3: Media & Images */}
+                  <div className="bg-white p-6 rounded-2xl border border-gray-200/80 shadow-xs space-y-4">
+                    <div className="border-b border-gray-100 pb-3 flex items-center justify-between">
+                      <div>
+                        <h4 className="font-extrabold text-sm text-[#244C32]">পণ্যের ছবি (Product Media)</h4>
+                        <p className="text-xs text-gray-400">ডিভাইস থেকে আপলোড করুন অথবা অনলাইন লিঙ্ক পেস্ট করুন</p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {/* Upload */}
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          ডিভাইস থেকে ছবি আপলোড
+                        </label>
+                        <label className="flex flex-col items-center justify-center gap-2 w-full h-28 px-4 border-2 border-dashed border-[#244C32]/30 hover:border-[#244C32] bg-emerald-50/20 hover:bg-emerald-50/50 rounded-2xl cursor-pointer text-xs font-bold text-[#244C32] transition-colors">
+                          <Upload className="w-6 h-6 text-[#244C32]" />
+                          <span>{isUploadingImage ? 'ছবি প্রসেসিং হচ্ছে...' : 'ছবি ফাইল নির্বাচন করুন'}</span>
+                          <span className="text-[10px] text-gray-400 font-normal">JPG, PNG, WebP (Max 8MB)</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleImageFileUpload}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+
+                      {/* URL */}
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          অথবা ছবির সরাসরি ইউআরএল (URL)
+                        </label>
+                        <input
+                          type="text"
+                          value={newProdImage}
+                          onChange={(e) => setNewProdImage(e.target.value)}
+                          placeholder="https://..."
+                          className="w-full text-xs bg-gray-50/70 border border-gray-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#244C32] focus:bg-white"
+                        />
+                        <p className="text-[11px] text-gray-400 mt-2">
+                          Unsplash বা যেকোনো হোস্ট করা ইমেজ লিংক ব্যবহার করতে পারেন
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Live Preview */}
+                    {newProdImage && (
+                      <div className="flex items-center gap-4 bg-gray-50 p-3 rounded-2xl border border-gray-200">
+                        <img
+                          src={newProdImage}
+                          alt="Product Preview"
+                          className="w-16 h-16 rounded-xl object-cover border border-gray-200 shadow-2xs shrink-0"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=400&q=80';
+                          }}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-bold text-[#244C32] flex items-center gap-1.5">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                            <span>ছবি সফলভাবে যুক্ত হয়েছে</span>
+                          </p>
+                          <p className="text-[11px] text-gray-500 truncate mt-1">
+                            {newProdImage.startsWith('data:') ? 'ডিভাইস থেকে আপলোডকৃত অপটিমাইজড ছবি' : newProdImage}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setNewProdImage('')}
+                          className="text-xs text-rose-600 hover:text-rose-800 font-bold px-3 py-1.5 rounded-lg hover:bg-rose-50 border border-rose-200 cursor-pointer"
+                        >
+                          ছবি মুছুন
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                </div>
+
+                {/* Right 4 Cols: Category, Location & Publish Summary */}
+                <div className="lg:col-span-4 space-y-6">
+
+                  {/* Card 4: Classification */}
+                  <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-xs space-y-4">
+                    <h4 className="font-extrabold text-sm text-[#244C32] border-b border-gray-100 pb-2.5">
+                      শ্রেণীবিভাগ ও উৎস (Classification)
+                    </h4>
+
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 mb-1.5">ক্যাটাগরি নির্বাচন</label>
+                      <select
+                        value={newProdCategory}
+                        onChange={(e) => setNewProdCategory(e.target.value as any)}
+                        className="w-full text-xs sm:text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-3.5 py-2.5 font-bold text-gray-800 focus:outline-none focus:border-[#244C32]"
+                      >
+                        <option value="mustard-oil">সরিষার তেল (Mustard Oil)</option>
+                        <option value="ghee">গাওয়া ঘি (Ghee)</option>
+                        <option value="honey">প্রাকৃতিক মধু (Honey)</option>
+                        <option value="gur">খেজুরের গুড় (Gur)</option>
+                        <option value="rice">দেশি চাল (Rice)</option>
+                        <option value="spices">খাঁটি মসলা (Spices)</option>
+                        <option value="pulses">ডাল ও শস্য (Pulses)</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 mb-1.5">উৎস / জেলা (Origin Location)</label>
+                      <input
+                        type="text"
+                        value={newProdLocation}
+                        onChange={(e) => setNewProdLocation(e.target.value)}
+                        placeholder="যেমন: পাবনা, সিরাজগঞ্জ, সুন্দরবন"
+                        className="w-full text-xs sm:text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#244C32]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 mb-1.5">স্টক স্ট্যাটাস</label>
+                      <select
+                        value={newProdInStock ? 'in' : 'out'}
+                        onChange={(e) => setNewProdInStock(e.target.value === 'in')}
+                        className={`w-full text-xs sm:text-sm border rounded-xl px-3.5 py-2.5 font-bold focus:outline-none ${
+                          newProdInStock ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-rose-50 text-rose-800 border-rose-300'
+                        }`}
+                      >
+                        <option value="in">✓ স্টকে আছে (Available)</option>
+                        <option value="out">✕ স্টক শেষ (Out of Stock)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Card 5: Publish Action Box */}
+                  <div className="bg-[#FAF8F0] p-5 rounded-2xl border border-[#244C32]/10 space-y-4">
+                    <h4 className="font-extrabold text-sm text-[#244C32]">প্রকাশনা তথ্য</h4>
+
+                    <div className="space-y-2 text-xs text-gray-600">
+                      <div className="flex justify-between py-1 border-b border-gray-200">
+                        <span>মোড:</span>
+                        <span className="font-bold text-[#244C32]">
+                          {activeTab === 'edit-product' ? 'তথ্য সম্পাদনা' : 'নতুন সংযোজন'}
+                        </span>
+                      </div>
+                      {editingProduct && (
+                        <div className="flex justify-between py-1 border-b border-gray-200">
+                          <span>প্রোডাক্ট আইডি:</span>
+                          <span className="font-mono text-gray-800">{editingProduct.id}</span>
+                        </div>
+                      )}
+                      <div className="flex justify-between py-1">
+                        <span>স্ট্যাটাস:</span>
+                        <span className="font-bold text-emerald-700">সক্রিয় (Active)</span>
+                      </div>
+                    </div>
+
+                    <div className="pt-2 space-y-2">
+                      <button
+                        type="submit"
+                        className="w-full h-11 bg-[#244C32] hover:bg-[#1A3824] text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        {activeTab === 'edit-product' ? (
+                          <>
+                            <Save className="w-4 h-4 text-[#E5B83F]" />
+                            <span>পরিবর্তন সংরক্ষণ করুন</span>
+                          </>
+                        ) : (
+                          <>
+                            <Plus className="w-4 h-4 text-[#E5B83F]" />
+                            <span>পণ্য পাবলিশ করুন</span>
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => { setActiveTab('products'); setEditingProduct(null); }}
+                        className="w-full h-9 bg-white hover:bg-gray-100 border border-gray-300 text-gray-700 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                      >
+                        ফিরে যান (Cancel)
+                      </button>
+                    </div>
+                  </div>
+
+                </div>
+
+              </form>
+
+            </div>
+          )}
+
           {/* TAB 4: CUSTOMERS & LEADS */}
           {activeTab === 'customers' && (
             <div className="space-y-4 animate-fadeIn">
@@ -1468,7 +1840,375 @@ export default function AdminPage() {
             </div>
           )}
 
-          {/* TAB 5: COUPONS */}
+          {/* DEDICATED PAGE: ADD / EDIT PRODUCT */}
+          {(activeTab === 'add-product' || activeTab === 'edit-product') && (
+            <div className="space-y-6 animate-fadeIn pb-12">
+
+              {/* Page Header with Breadcrumbs and Back Button */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-gray-200/80 shadow-xs">
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2 text-xs text-gray-500">
+                    <button
+                      type="button"
+                      onClick={() => { setActiveTab('products'); setEditingProduct(null); }}
+                      className="hover:text-[#244C32] font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      <span>পণ্য ক্যাটালগ</span>
+                    </button>
+                    <span>/</span>
+                    <span className="text-[#244C32] font-bold">
+                      {activeTab === 'edit-product' ? 'পণ্য সম্পাদনা' : 'নতুন পণ্য যোগ'}
+                    </span>
+                  </div>
+
+                  <h3 className="text-xl font-black text-[#244C32] flex items-center gap-2">
+                    <Package className="w-5 h-5 text-[#E5B83F]" />
+                    <span>
+                      {activeTab === 'edit-product' ? `পণ্য সম্পাদনা: "${editingProduct?.nameBn}"` : 'নতুন পণ্য যুক্ত করুন'}
+                    </span>
+                  </h3>
+                  <p className="text-xs text-gray-500">
+                    {activeTab === 'edit-product'
+                      ? `আইডি: ${editingProduct?.id} • প্রয়োজনীয় তথ্য হালনাগাদ করে নিচে সংরক্ষণ করুন`
+                      : 'প্রয়োজনীয় তথ্য দিয়ে সরাসরি স্টোর ক্যাটালগে নতুন পণ্য যুক্ত করুন'}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => { setActiveTab('products'); setEditingProduct(null); }}
+                    className="h-10 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                  >
+                    বাতিল
+                  </button>
+                  <button
+                    type="submit"
+                    form="admin-product-form"
+                    className="h-10 px-5 bg-[#244C32] hover:bg-[#1A3824] text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer"
+                  >
+                    {activeTab === 'edit-product' ? (
+                      <>
+                        <Save className="w-4 h-4 text-[#E5B83F]" />
+                        <span>পরিবর্তন সংরক্ষণ করুন</span>
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-4 h-4 text-[#E5B83F]" />
+                        <span>পণ্য যুক্ত করুন</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Main Product Form Grid */}
+              <form id="admin-product-form" onSubmit={handleSaveProduct} className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                {/* Left 8 Cols: Main Form Details */}
+                <div className="lg:col-span-8 space-y-6">
+
+                  {/* Card 1: Basic Information */}
+                  <div className="bg-white p-6 rounded-2xl border border-gray-200/80 shadow-xs space-y-4">
+                    <div className="border-b border-gray-100 pb-3">
+                      <h4 className="font-extrabold text-sm text-[#244C32]">সাধারণ তথ্য (Basic Information)</h4>
+                      <p className="text-xs text-gray-400">পণ্যের নাম ও পরিচিতি</p>
+                    </div>
+
+                    <div className="space-y-4">
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          পণ্যের নাম (বাংলা) <span className="text-rose-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={newProdNameBn}
+                          onChange={(e) => setNewProdNameBn(e.target.value)}
+                          placeholder="যেমন: খাঁটি কাঠের ঘানিভাঙা সরিষার তেল"
+                          className="w-full text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#244C32] focus:bg-white transition-all font-semibold"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          পণ্যের নাম (English)
+                        </label>
+                        <input
+                          type="text"
+                          value={newProdNameEn}
+                          onChange={(e) => setNewProdNameEn(e.target.value)}
+                          placeholder="e.g. Pure Wood Pressed Mustard Oil"
+                          className="w-full text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#244C32] focus:bg-white transition-all"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          সংক্ষিপ্ত বিবরণ (Short Description)
+                        </label>
+                        <textarea
+                          rows={3}
+                          value={newProdShortDesc}
+                          onChange={(e) => setNewProdShortDesc(e.target.value)}
+                          placeholder="পণ্যের গুণাগুণ, বিশেষত্ব ও উপকারিতা লিখুন..."
+                          className="w-full text-xs sm:text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#244C32] focus:bg-white transition-all"
+                        ></textarea>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Card 2: Pricing & Inventory */}
+                  <div className="bg-white p-6 rounded-2xl border border-gray-200/80 shadow-xs space-y-4">
+                    <div className="border-b border-gray-100 pb-3">
+                      <h4 className="font-extrabold text-sm text-[#244C32]">মূল্য ও ইনভেন্টরি (Pricing & Stock)</h4>
+                      <p className="text-xs text-gray-400">বিক্রয় মূল্য, ডিসকাউন্ট ও স্টক নিয়ন্ত্রণ</p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          বিক্রয় মূল্য (৳) <span className="text-rose-500">*</span>
+                        </label>
+                        <input
+                          type="number"
+                          required
+                          value={newProdPrice}
+                          onChange={(e) => setNewProdPrice(Number(e.target.value))}
+                          className="w-full text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#244C32] focus:bg-white font-bold text-[#244C32]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          আসল মূল্য (ছাড়ের পূর্বে ৳)
+                        </label>
+                        <input
+                          type="number"
+                          value={newProdOriginalPrice}
+                          onChange={(e) => setNewProdOriginalPrice(Number(e.target.value))}
+                          className="w-full text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#244C32] focus:bg-white text-gray-500"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          পরিমাপ / Unit (যেমন: ১ লিটার, ৫০০ গ্রাম)
+                        </label>
+                        <input
+                          type="text"
+                          value={newProdUnit}
+                          onChange={(e) => setNewProdUnit(e.target.value)}
+                          placeholder="১ লিটার / ৫০০ গ্রাম / ১ কেজি"
+                          className="w-full text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#244C32] focus:bg-white"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          স্টক পরিমাণ (Available Units)
+                        </label>
+                        <input
+                          type="number"
+                          value={newProdStockCount}
+                          onChange={(e) => setNewProdStockCount(Number(e.target.value))}
+                          className="w-full text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#244C32] focus:bg-white"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Card 3: Media & Images */}
+                  <div className="bg-white p-6 rounded-2xl border border-gray-200/80 shadow-xs space-y-4">
+                    <div className="border-b border-gray-100 pb-3 flex items-center justify-between">
+                      <div>
+                        <h4 className="font-extrabold text-sm text-[#244C32]">পণ্যের ছবি (Product Media)</h4>
+                        <p className="text-xs text-gray-400">ডিভাইস থেকে আপলোড করুন অথবা অনলাইন লিঙ্ক পেস্ট করুন</p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {/* Upload */}
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          ডিভাইস থেকে ছবি আপলোড
+                        </label>
+                        <label className="flex flex-col items-center justify-center gap-2 w-full h-28 px-4 border-2 border-dashed border-[#244C32]/30 hover:border-[#244C32] bg-emerald-50/20 hover:bg-emerald-50/50 rounded-2xl cursor-pointer text-xs font-bold text-[#244C32] transition-colors">
+                          <Upload className="w-6 h-6 text-[#244C32]" />
+                          <span>{isUploadingImage ? 'ছবি প্রসেসিং হচ্ছে...' : 'ছবি ফাইল নির্বাচন করুন'}</span>
+                          <span className="text-[10px] text-gray-400 font-normal">JPG, PNG, WebP (Max 8MB)</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleImageFileUpload}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+
+                      {/* URL */}
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          অথবা ছবির সরাসরি ইউআরএল (URL)
+                        </label>
+                        <input
+                          type="text"
+                          value={newProdImage}
+                          onChange={(e) => setNewProdImage(e.target.value)}
+                          placeholder="https://..."
+                          className="w-full text-xs bg-gray-50/70 border border-gray-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#244C32] focus:bg-white"
+                        />
+                        <p className="text-[11px] text-gray-400 mt-2">
+                          Unsplash বা যেকোনো হোস্ট করা ইমেজ লিংক ব্যবহার করতে পারেন
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Live Preview */}
+                    {newProdImage && (
+                      <div className="flex items-center gap-4 bg-gray-50 p-3 rounded-2xl border border-gray-200">
+                        <img
+                          src={newProdImage}
+                          alt="Product Preview"
+                          className="w-16 h-16 rounded-xl object-cover border border-gray-200 shadow-2xs shrink-0"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=400&q=80';
+                          }}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-bold text-[#244C32] flex items-center gap-1.5">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                            <span>ছবি সফলভাবে যুক্ত হয়েছে</span>
+                          </p>
+                          <p className="text-[11px] text-gray-500 truncate mt-1">
+                            {newProdImage.startsWith('data:') ? 'ডিভাইস থেকে আপলোডকৃত অপটিমাইজড ছবি' : newProdImage}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setNewProdImage('')}
+                          className="text-xs text-rose-600 hover:text-rose-800 font-bold px-3 py-1.5 rounded-lg hover:bg-rose-50 border border-rose-200 cursor-pointer"
+                        >
+                          ছবি মুছুন
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                </div>
+
+                {/* Right 4 Cols: Category, Location & Publish Summary */}
+                <div className="lg:col-span-4 space-y-6">
+
+                  {/* Card 4: Classification */}
+                  <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-xs space-y-4">
+                    <h4 className="font-extrabold text-sm text-[#244C32] border-b border-gray-100 pb-2.5">
+                      শ্রেণীবিভাগ ও উৎস (Classification)
+                    </h4>
+
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 mb-1.5">ক্যাটাগরি নির্বাচন</label>
+                      <select
+                        value={newProdCategory}
+                        onChange={(e) => setNewProdCategory(e.target.value as any)}
+                        className="w-full text-xs sm:text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-3.5 py-2.5 font-bold text-gray-800 focus:outline-none focus:border-[#244C32]"
+                      >
+                        <option value="mustard-oil">সরিষার তেল (Mustard Oil)</option>
+                        <option value="ghee">গাওয়া ঘি (Ghee)</option>
+                        <option value="honey">প্রাকৃতিক মধু (Honey)</option>
+                        <option value="gur">খেজুরের গুড় (Gur)</option>
+                        <option value="rice">দেশি চাল (Rice)</option>
+                        <option value="spices">খাঁটি মসলা (Spices)</option>
+                        <option value="pulses">ডাল ও শস্য (Pulses)</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 mb-1.5">উৎস / জেলা (Origin Location)</label>
+                      <input
+                        type="text"
+                        value={newProdLocation}
+                        onChange={(e) => setNewProdLocation(e.target.value)}
+                        placeholder="যেমন: পাবনা, সিরাজগঞ্জ, সুন্দরবন"
+                        className="w-full text-xs sm:text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#244C32]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 mb-1.5">স্টক স্ট্যাটাস</label>
+                      <select
+                        value={newProdInStock ? 'in' : 'out'}
+                        onChange={(e) => setNewProdInStock(e.target.value === 'in')}
+                        className={`w-full text-xs sm:text-sm border rounded-xl px-3.5 py-2.5 font-bold focus:outline-none ${
+                          newProdInStock ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-rose-50 text-rose-800 border-rose-300'
+                        }`}
+                      >
+                        <option value="in">✓ স্টকে আছে (Available)</option>
+                        <option value="out">✕ স্টক শেষ (Out of Stock)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Card 5: Publish Action Box */}
+                  <div className="bg-[#FAF8F0] p-5 rounded-2xl border border-[#244C32]/10 space-y-4">
+                    <h4 className="font-extrabold text-sm text-[#244C32]">প্রকাশনা তথ্য</h4>
+
+                    <div className="space-y-2 text-xs text-gray-600">
+                      <div className="flex justify-between py-1 border-b border-gray-200">
+                        <span>মোড:</span>
+                        <span className="font-bold text-[#244C32]">
+                          {activeTab === 'edit-product' ? 'তথ্য সম্পাদনা' : 'নতুন সংযোজন'}
+                        </span>
+                      </div>
+                      {editingProduct && (
+                        <div className="flex justify-between py-1 border-b border-gray-200">
+                          <span>প্রোডাক্ট আইডি:</span>
+                          <span className="font-mono text-gray-800">{editingProduct.id}</span>
+                        </div>
+                      )}
+                      <div className="flex justify-between py-1">
+                        <span>স্ট্যাটাস:</span>
+                        <span className="font-bold text-emerald-700">সক্রিয় (Active)</span>
+                      </div>
+                    </div>
+
+                    <div className="pt-2 space-y-2">
+                      <button
+                        type="submit"
+                        className="w-full h-11 bg-[#244C32] hover:bg-[#1A3824] text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        {activeTab === 'edit-product' ? (
+                          <>
+                            <Save className="w-4 h-4 text-[#E5B83F]" />
+                            <span>পরিবর্তন সংরক্ষণ করুন</span>
+                          </>
+                        ) : (
+                          <>
+                            <Plus className="w-4 h-4 text-[#E5B83F]" />
+                            <span>পণ্য পাবলিশ করুন</span>
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => { setActiveTab('products'); setEditingProduct(null); }}
+                        className="w-full h-9 bg-white hover:bg-gray-100 border border-gray-300 text-gray-700 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                      >
+                        ফিরে যান (Cancel)
+                      </button>
+                    </div>
+                  </div>
+
+                </div>
+
+              </form>
+
+            </div>
+          )}
+
+           {/* TAB 5: COUPONS */}
           {activeTab === 'coupons' && (
             <div className="space-y-4 animate-fadeIn">
               <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-xs space-y-4">
@@ -1541,7 +2281,375 @@ export default function AdminPage() {
             </div>
           )}
 
-          {/* TAB 6: SETTINGS */}
+          {/* DEDICATED PAGE: ADD / EDIT PRODUCT */}
+          {(activeTab === 'add-product' || activeTab === 'edit-product') && (
+            <div className="space-y-6 animate-fadeIn pb-12">
+
+              {/* Page Header with Breadcrumbs and Back Button */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-gray-200/80 shadow-xs">
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2 text-xs text-gray-500">
+                    <button
+                      type="button"
+                      onClick={() => { setActiveTab('products'); setEditingProduct(null); }}
+                      className="hover:text-[#244C32] font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      <span>পণ্য ক্যাটালগ</span>
+                    </button>
+                    <span>/</span>
+                    <span className="text-[#244C32] font-bold">
+                      {activeTab === 'edit-product' ? 'পণ্য সম্পাদনা' : 'নতুন পণ্য যোগ'}
+                    </span>
+                  </div>
+
+                  <h3 className="text-xl font-black text-[#244C32] flex items-center gap-2">
+                    <Package className="w-5 h-5 text-[#E5B83F]" />
+                    <span>
+                      {activeTab === 'edit-product' ? `পণ্য সম্পাদনা: "${editingProduct?.nameBn}"` : 'নতুন পণ্য যুক্ত করুন'}
+                    </span>
+                  </h3>
+                  <p className="text-xs text-gray-500">
+                    {activeTab === 'edit-product'
+                      ? `আইডি: ${editingProduct?.id} • প্রয়োজনীয় তথ্য হালনাগাদ করে নিচে সংরক্ষণ করুন`
+                      : 'প্রয়োজনীয় তথ্য দিয়ে সরাসরি স্টোর ক্যাটালগে নতুন পণ্য যুক্ত করুন'}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => { setActiveTab('products'); setEditingProduct(null); }}
+                    className="h-10 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                  >
+                    বাতিল
+                  </button>
+                  <button
+                    type="submit"
+                    form="admin-product-form"
+                    className="h-10 px-5 bg-[#244C32] hover:bg-[#1A3824] text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer"
+                  >
+                    {activeTab === 'edit-product' ? (
+                      <>
+                        <Save className="w-4 h-4 text-[#E5B83F]" />
+                        <span>পরিবর্তন সংরক্ষণ করুন</span>
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-4 h-4 text-[#E5B83F]" />
+                        <span>পণ্য যুক্ত করুন</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Main Product Form Grid */}
+              <form id="admin-product-form" onSubmit={handleSaveProduct} className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                {/* Left 8 Cols: Main Form Details */}
+                <div className="lg:col-span-8 space-y-6">
+
+                  {/* Card 1: Basic Information */}
+                  <div className="bg-white p-6 rounded-2xl border border-gray-200/80 shadow-xs space-y-4">
+                    <div className="border-b border-gray-100 pb-3">
+                      <h4 className="font-extrabold text-sm text-[#244C32]">সাধারণ তথ্য (Basic Information)</h4>
+                      <p className="text-xs text-gray-400">পণ্যের নাম ও পরিচিতি</p>
+                    </div>
+
+                    <div className="space-y-4">
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          পণ্যের নাম (বাংলা) <span className="text-rose-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={newProdNameBn}
+                          onChange={(e) => setNewProdNameBn(e.target.value)}
+                          placeholder="যেমন: খাঁটি কাঠের ঘানিভাঙা সরিষার তেল"
+                          className="w-full text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#244C32] focus:bg-white transition-all font-semibold"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          পণ্যের নাম (English)
+                        </label>
+                        <input
+                          type="text"
+                          value={newProdNameEn}
+                          onChange={(e) => setNewProdNameEn(e.target.value)}
+                          placeholder="e.g. Pure Wood Pressed Mustard Oil"
+                          className="w-full text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#244C32] focus:bg-white transition-all"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          সংক্ষিপ্ত বিবরণ (Short Description)
+                        </label>
+                        <textarea
+                          rows={3}
+                          value={newProdShortDesc}
+                          onChange={(e) => setNewProdShortDesc(e.target.value)}
+                          placeholder="পণ্যের গুণাগুণ, বিশেষত্ব ও উপকারিতা লিখুন..."
+                          className="w-full text-xs sm:text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#244C32] focus:bg-white transition-all"
+                        ></textarea>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Card 2: Pricing & Inventory */}
+                  <div className="bg-white p-6 rounded-2xl border border-gray-200/80 shadow-xs space-y-4">
+                    <div className="border-b border-gray-100 pb-3">
+                      <h4 className="font-extrabold text-sm text-[#244C32]">মূল্য ও ইনভেন্টরি (Pricing & Stock)</h4>
+                      <p className="text-xs text-gray-400">বিক্রয় মূল্য, ডিসকাউন্ট ও স্টক নিয়ন্ত্রণ</p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          বিক্রয় মূল্য (৳) <span className="text-rose-500">*</span>
+                        </label>
+                        <input
+                          type="number"
+                          required
+                          value={newProdPrice}
+                          onChange={(e) => setNewProdPrice(Number(e.target.value))}
+                          className="w-full text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#244C32] focus:bg-white font-bold text-[#244C32]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          আসল মূল্য (ছাড়ের পূর্বে ৳)
+                        </label>
+                        <input
+                          type="number"
+                          value={newProdOriginalPrice}
+                          onChange={(e) => setNewProdOriginalPrice(Number(e.target.value))}
+                          className="w-full text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#244C32] focus:bg-white text-gray-500"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          পরিমাপ / Unit (যেমন: ১ লিটার, ৫০০ গ্রাম)
+                        </label>
+                        <input
+                          type="text"
+                          value={newProdUnit}
+                          onChange={(e) => setNewProdUnit(e.target.value)}
+                          placeholder="১ লিটার / ৫০০ গ্রাম / ১ কেজি"
+                          className="w-full text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#244C32] focus:bg-white"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          স্টক পরিমাণ (Available Units)
+                        </label>
+                        <input
+                          type="number"
+                          value={newProdStockCount}
+                          onChange={(e) => setNewProdStockCount(Number(e.target.value))}
+                          className="w-full text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#244C32] focus:bg-white"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Card 3: Media & Images */}
+                  <div className="bg-white p-6 rounded-2xl border border-gray-200/80 shadow-xs space-y-4">
+                    <div className="border-b border-gray-100 pb-3 flex items-center justify-between">
+                      <div>
+                        <h4 className="font-extrabold text-sm text-[#244C32]">পণ্যের ছবি (Product Media)</h4>
+                        <p className="text-xs text-gray-400">ডিভাইস থেকে আপলোড করুন অথবা অনলাইন লিঙ্ক পেস্ট করুন</p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {/* Upload */}
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          ডিভাইস থেকে ছবি আপলোড
+                        </label>
+                        <label className="flex flex-col items-center justify-center gap-2 w-full h-28 px-4 border-2 border-dashed border-[#244C32]/30 hover:border-[#244C32] bg-emerald-50/20 hover:bg-emerald-50/50 rounded-2xl cursor-pointer text-xs font-bold text-[#244C32] transition-colors">
+                          <Upload className="w-6 h-6 text-[#244C32]" />
+                          <span>{isUploadingImage ? 'ছবি প্রসেসিং হচ্ছে...' : 'ছবি ফাইল নির্বাচন করুন'}</span>
+                          <span className="text-[10px] text-gray-400 font-normal">JPG, PNG, WebP (Max 8MB)</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleImageFileUpload}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+
+                      {/* URL */}
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                          অথবা ছবির সরাসরি ইউআরএল (URL)
+                        </label>
+                        <input
+                          type="text"
+                          value={newProdImage}
+                          onChange={(e) => setNewProdImage(e.target.value)}
+                          placeholder="https://..."
+                          className="w-full text-xs bg-gray-50/70 border border-gray-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#244C32] focus:bg-white"
+                        />
+                        <p className="text-[11px] text-gray-400 mt-2">
+                          Unsplash বা যেকোনো হোস্ট করা ইমেজ লিংক ব্যবহার করতে পারেন
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Live Preview */}
+                    {newProdImage && (
+                      <div className="flex items-center gap-4 bg-gray-50 p-3 rounded-2xl border border-gray-200">
+                        <img
+                          src={newProdImage}
+                          alt="Product Preview"
+                          className="w-16 h-16 rounded-xl object-cover border border-gray-200 shadow-2xs shrink-0"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=400&q=80';
+                          }}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-bold text-[#244C32] flex items-center gap-1.5">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                            <span>ছবি সফলভাবে যুক্ত হয়েছে</span>
+                          </p>
+                          <p className="text-[11px] text-gray-500 truncate mt-1">
+                            {newProdImage.startsWith('data:') ? 'ডিভাইস থেকে আপলোডকৃত অপটিমাইজড ছবি' : newProdImage}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setNewProdImage('')}
+                          className="text-xs text-rose-600 hover:text-rose-800 font-bold px-3 py-1.5 rounded-lg hover:bg-rose-50 border border-rose-200 cursor-pointer"
+                        >
+                          ছবি মুছুন
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                </div>
+
+                {/* Right 4 Cols: Category, Location & Publish Summary */}
+                <div className="lg:col-span-4 space-y-6">
+
+                  {/* Card 4: Classification */}
+                  <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-xs space-y-4">
+                    <h4 className="font-extrabold text-sm text-[#244C32] border-b border-gray-100 pb-2.5">
+                      শ্রেণীবিভাগ ও উৎস (Classification)
+                    </h4>
+
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 mb-1.5">ক্যাটাগরি নির্বাচন</label>
+                      <select
+                        value={newProdCategory}
+                        onChange={(e) => setNewProdCategory(e.target.value as any)}
+                        className="w-full text-xs sm:text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-3.5 py-2.5 font-bold text-gray-800 focus:outline-none focus:border-[#244C32]"
+                      >
+                        <option value="mustard-oil">সরিষার তেল (Mustard Oil)</option>
+                        <option value="ghee">গাওয়া ঘি (Ghee)</option>
+                        <option value="honey">প্রাকৃতিক মধু (Honey)</option>
+                        <option value="gur">খেজুরের গুড় (Gur)</option>
+                        <option value="rice">দেশি চাল (Rice)</option>
+                        <option value="spices">খাঁটি মসলা (Spices)</option>
+                        <option value="pulses">ডাল ও শস্য (Pulses)</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 mb-1.5">উৎস / জেলা (Origin Location)</label>
+                      <input
+                        type="text"
+                        value={newProdLocation}
+                        onChange={(e) => setNewProdLocation(e.target.value)}
+                        placeholder="যেমন: পাবনা, সিরাজগঞ্জ, সুন্দরবন"
+                        className="w-full text-xs sm:text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#244C32]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 mb-1.5">স্টক স্ট্যাটাস</label>
+                      <select
+                        value={newProdInStock ? 'in' : 'out'}
+                        onChange={(e) => setNewProdInStock(e.target.value === 'in')}
+                        className={`w-full text-xs sm:text-sm border rounded-xl px-3.5 py-2.5 font-bold focus:outline-none ${
+                          newProdInStock ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-rose-50 text-rose-800 border-rose-300'
+                        }`}
+                      >
+                        <option value="in">✓ স্টকে আছে (Available)</option>
+                        <option value="out">✕ স্টক শেষ (Out of Stock)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Card 5: Publish Action Box */}
+                  <div className="bg-[#FAF8F0] p-5 rounded-2xl border border-[#244C32]/10 space-y-4">
+                    <h4 className="font-extrabold text-sm text-[#244C32]">প্রকাশনা তথ্য</h4>
+
+                    <div className="space-y-2 text-xs text-gray-600">
+                      <div className="flex justify-between py-1 border-b border-gray-200">
+                        <span>মোড:</span>
+                        <span className="font-bold text-[#244C32]">
+                          {activeTab === 'edit-product' ? 'তথ্য সম্পাদনা' : 'নতুন সংযোজন'}
+                        </span>
+                      </div>
+                      {editingProduct && (
+                        <div className="flex justify-between py-1 border-b border-gray-200">
+                          <span>প্রোডাক্ট আইডি:</span>
+                          <span className="font-mono text-gray-800">{editingProduct.id}</span>
+                        </div>
+                      )}
+                      <div className="flex justify-between py-1">
+                        <span>স্ট্যাটাস:</span>
+                        <span className="font-bold text-emerald-700">সক্রিয় (Active)</span>
+                      </div>
+                    </div>
+
+                    <div className="pt-2 space-y-2">
+                      <button
+                        type="submit"
+                        className="w-full h-11 bg-[#244C32] hover:bg-[#1A3824] text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        {activeTab === 'edit-product' ? (
+                          <>
+                            <Save className="w-4 h-4 text-[#E5B83F]" />
+                            <span>পরিবর্তন সংরক্ষণ করুন</span>
+                          </>
+                        ) : (
+                          <>
+                            <Plus className="w-4 h-4 text-[#E5B83F]" />
+                            <span>পণ্য পাবলিশ করুন</span>
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => { setActiveTab('products'); setEditingProduct(null); }}
+                        className="w-full h-9 bg-white hover:bg-gray-100 border border-gray-300 text-gray-700 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                      >
+                        ফিরে যান (Cancel)
+                      </button>
+                    </div>
+                  </div>
+
+                </div>
+
+              </form>
+
+            </div>
+          )}
+
+           {/* TAB 6: SETTINGS */}
           {activeTab === 'settings' && (
             <div className="max-w-3xl space-y-6 animate-fadeIn">
               <form onSubmit={handleSaveSettings} className="bg-white p-6 sm:p-8 rounded-2xl border border-gray-200/80 shadow-xs space-y-6">
@@ -1776,258 +2884,6 @@ export default function AdminPage() {
                 <span>গ্রাহককে WhatsApp এ আপডেট পাঠান</span>
               </a>
             </div>
-
-          </div>
-        </div>
-      )}
-
-      {/* MODAL 2: ADD PRODUCT MODAL */}
-      {isAddProductOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-fadeIn">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-gray-200 relative my-6">
-
-            <button
-              onClick={() => {
-                setIsAddProductOpen(false);
-                setEditingProduct(null);
-              }}
-              className="absolute top-5 right-5 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer transition-colors"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            <h3 className="font-black text-lg text-[#244C32] mb-1">
-              {editingProduct ? 'পণ্য সম্পাদনা করুন (Edit Product)' : 'নতুন পণ্য যুক্ত করুন'}
-            </h3>
-            <p className="text-xs text-gray-500 mb-5">
-              {editingProduct
-                ? `আইডি: ${editingProduct.id} • তথ্য পরিবর্তন করে সংরক্ষণ করুন`
-                : 'প্রয়োজনীয় তথ্য দিয়ে সরাসরি স্টোর ক্যাটালগে যুক্ত করুন'}
-            </p>
-
-            <form onSubmit={handleSaveProduct} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">পণ্যের নাম (বাংলা) *</label>
-                <input
-                  type="text"
-                  required
-                  value={newProdNameBn}
-                  onChange={(e) => setNewProdNameBn(e.target.value)}
-                  placeholder="যেমন: খাঁটি গাওয়া ঘি"
-                  className="w-full text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#244C32]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">পণ্যের নাম (English)</label>
-                <input
-                  type="text"
-                  value={newProdNameEn}
-                  onChange={(e) => setNewProdNameEn(e.target.value)}
-                  placeholder="e.g. Pure Grass-Fed Ghee"
-                  className="w-full text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#244C32]"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">ক্যাটাগরি</label>
-                  <select
-                    value={newProdCategory}
-                    onChange={(e) => setNewProdCategory(e.target.value as any)}
-                    className="w-full text-xs bg-gray-50 border border-gray-300 rounded-xl px-3 py-2.5 font-semibold text-gray-700 focus:outline-none focus:border-[#244C32]"
-                  >
-                    <option value="mustard-oil">সরিষার তেল</option>
-                    <option value="ghee">গাওয়া ঘি</option>
-                    <option value="honey">প্রাকৃতিক মধু</option>
-                    <option value="gur">খেজুরের গুড়</option>
-                    <option value="rice">চাল</option>
-                    <option value="spices">মসলা</option>
-                    <option value="pulses">ডাল ও শস্য</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">পরিমাপ / Unit</label>
-                  <input
-                    type="text"
-                    value={newProdUnit}
-                    onChange={(e) => setNewProdUnit(e.target.value)}
-                    placeholder="১ লিটার / ৫০০ গ্রাম"
-                    className="w-full text-xs bg-gray-50 border border-gray-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#244C32]"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">বিক্রয় মূল্য (৳) *</label>
-                  <input
-                    type="number"
-                    required
-                    value={newProdPrice}
-                    onChange={(e) => setNewProdPrice(Number(e.target.value))}
-                    className="w-full text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#244C32]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">আসল মূল্য (ছাড়ের পূর্বে)</label>
-                  <input
-                    type="number"
-                    value={newProdOriginalPrice}
-                    onChange={(e) => setNewProdOriginalPrice(Number(e.target.value))}
-                    className="w-full text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#244C32]"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">স্টক পরিমাণ (সংখ্যা)</label>
-                  <input
-                    type="number"
-                    value={newProdStockCount}
-                    onChange={(e) => setNewProdStockCount(Number(e.target.value))}
-                    className="w-full text-xs bg-gray-50 border border-gray-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#244C32]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">স্টক স্ট্যাটাস</label>
-                  <select
-                    value={newProdInStock ? 'in' : 'out'}
-                    onChange={(e) => setNewProdInStock(e.target.value === 'in')}
-                    className="w-full text-xs bg-gray-50 border border-gray-300 rounded-xl px-3 py-2.5 font-semibold text-gray-700 focus:outline-none focus:border-[#244C32]"
-                  >
-                    <option value="in">✓ স্টকে আছে</option>
-                    <option value="out">✕ স্টক আউট</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">উৎস / জেলা</label>
-                <input
-                  type="text"
-                  value={newProdLocation}
-                  onChange={(e) => setNewProdLocation(e.target.value)}
-                  placeholder="যেমন: পাবনা, সিরাজগঞ্জ, সুন্দরবন"
-                  className="w-full text-xs bg-gray-50 border border-gray-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#244C32]"
-                />
-              </div>
-
-              {/* Product Picture Upload & URL Section */}
-              <div className="p-3.5 bg-gray-50 rounded-2xl border border-gray-200 space-y-3">
-                <div className="flex items-center justify-between">
-                  <label className="block text-xs font-bold text-gray-700">পণ্যের ছবি (Product Image)</label>
-                  <span className="text-[11px] text-gray-500">ডিভাইস থেকে আপলোড বা লিংক</span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {/* Option 1: File Upload */}
-                  <div>
-                    <label className="block text-[11px] font-bold text-gray-600 mb-1">
-                      ছবি আপলোড করুন (Upload Image)
-                    </label>
-                    <label className="flex items-center justify-center gap-2 w-full h-10 px-3 border border-dashed border-[#244C32]/40 hover:border-[#244C32] bg-white hover:bg-emerald-50/40 rounded-xl cursor-pointer text-xs font-semibold text-[#244C32] transition-colors">
-                      <Upload className="w-3.5 h-3.5 text-[#244C32]" />
-                      <span>{isUploadingImage ? 'আপলোড হচ্ছে...' : 'ছবি ফাইল বেছে নিন'}</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleImageFileUpload}
-                        className="hidden"
-                      />
-                    </label>
-                  </div>
-
-                  {/* Option 2: Image URL */}
-                  <div>
-                    <label className="block text-[11px] font-bold text-gray-600 mb-1">
-                      ছবির ইউআরএল (Image URL)
-                    </label>
-                    <input
-                      type="text"
-                      value={newProdImage}
-                      onChange={(e) => setNewProdImage(e.target.value)}
-                      placeholder="https://..."
-                      className="w-full h-10 text-xs bg-white border border-gray-300 rounded-xl px-3 focus:outline-none focus:border-[#244C32]"
-                    />
-                  </div>
-                </div>
-
-                {/* Image Live Preview */}
-                {newProdImage && (
-                  <div className="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-gray-200">
-                    <img
-                      src={newProdImage}
-                      alt="Product Preview"
-                      className="w-12 h-12 rounded-lg object-cover border border-gray-100 shrink-0"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=400&q=80';
-                      }}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-gray-800 flex items-center gap-1.5">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>ছবি যুক্ত হয়েছে</span>
-                      </p>
-                      <p className="text-[11px] text-gray-500 truncate mt-0.5">
-                        {newProdImage.startsWith('data:') ? 'ডিভাইস থেকে আপলোডকৃত ছবি' : newProdImage}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setNewProdImage('')}
-                      className="text-xs text-rose-500 hover:text-rose-700 px-2 py-1 rounded hover:bg-rose-50 cursor-pointer font-semibold"
-                    >
-                      রিমুভ
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">সংক্ষিপ্ত বিবরণ</label>
-                <textarea
-                  rows={2}
-                  value={newProdShortDesc}
-                  onChange={(e) => setNewProdShortDesc(e.target.value)}
-                  placeholder="পণ্যের গুণাগুণ ও বিশেষত্ব..."
-                  className="w-full text-xs bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 focus:outline-none focus:border-[#244C32]"
-                ></textarea>
-              </div>
-
-              <div className="pt-2 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsAddProductOpen(false);
-                    setEditingProduct(null);
-                  }}
-                  className="px-4 py-2.5 rounded-xl border border-gray-300 text-xs font-bold hover:bg-gray-100 cursor-pointer"
-                >
-                  বাতিল
-                </button>
-                <button
-                  type="submit"
-                  className="px-6 py-2.5 bg-[#244C32] hover:bg-[#1A3824] text-white rounded-xl text-xs font-bold shadow-md cursor-pointer flex items-center gap-1.5"
-                >
-                  {editingProduct ? (
-                    <>
-                      <Save className="w-4 h-4 text-[#E5B83F]" />
-                      <span>পরিবর্তন সংরক্ষণ করুন</span>
-                    </>
-                  ) : (
-                    <>
-                      <Plus className="w-4 h-4 text-[#E5B83F]" />
-                      <span>পণ্য যুক্ত করুন</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
 
           </div>
         </div>
