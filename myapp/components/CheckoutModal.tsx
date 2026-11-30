@@ -16,7 +16,8 @@ import {
   Phone, 
   User, 
   CheckCircle2, 
-  Sparkles,
+  ShoppingBag,
+  Lock,
   ArrowRight
 } from 'lucide-react';
 
@@ -108,26 +109,26 @@ export default function CheckoutModal() {
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-fadeIn">
-      <div className="relative bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-[#244C32]/20">
+      <div className="relative bg-white rounded-lg max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-gray-200">
         
         {/* Sticky Header */}
-        <div className="sticky top-0 bg-[#FAF8F0] p-4 sm:p-6 border-b border-gray-200 flex items-center justify-between z-10">
+        <div className="sticky top-0 bg-white p-4 sm:p-5 border-b border-gray-200 flex items-center justify-between z-10">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#244C32] text-[#E5B83F] flex items-center justify-center font-bold">
+            <div className="w-9 h-9 rounded-md bg-[#244C32] text-white flex items-center justify-center font-bold">
               <Truck className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg sm:text-xl font-extrabold text-[#244C32]">চেকআউট ও ডেলিভারি তথ্য</h3>
+              <h3 className="text-base sm:text-lg font-bold text-[#244C32]">চেকআউট ও ডেলিভারি তথ্য</h3>
               <p className="text-xs text-gray-500">ক্যাশ অন ডেলিভারি অথবা অনলাইন পেমেন্টে অর্ডার করুন</p>
             </div>
           </div>
 
           <button
             onClick={() => setIsCheckoutOpen(false)}
-            className="w-9 h-9 rounded-full bg-gray-200 hover:bg-gray-300 text-gray-600 flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-md bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Close"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -138,9 +139,9 @@ export default function CheckoutModal() {
           <div className="lg:col-span-7 space-y-6">
             
             {/* Step 1: Customer Details */}
-            <div className="bg-[#FAF8F0] p-5 rounded-2xl border border-gray-100 space-y-4">
+            <div className="bg-gray-50/70 p-4 sm:p-5 rounded-lg border border-gray-200 space-y-4">
               <h4 className="font-bold text-sm text-[#244C32] flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-[#244C32] text-white text-xs flex items-center justify-center font-bold">১</span>
+                <span className="w-5 h-5 rounded bg-[#244C32] text-white text-xs flex items-center justify-center font-bold">১</span>
                 <span>আপনার তথ্য</span>
               </h4>
 
@@ -155,7 +156,7 @@ export default function CheckoutModal() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="যেমন: মোঃ রফিকুল ইসলাম"
-                    className="w-full text-xs sm:text-sm bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#244C32]"
+                    className="w-full text-xs sm:text-sm bg-white border border-gray-300 rounded-md px-3.5 py-2.5 focus:outline-none focus:border-[#244C32] focus:ring-1 focus:ring-[#244C32] transition-colors"
                   />
                 </div>
 
@@ -170,7 +171,7 @@ export default function CheckoutModal() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="017XXXXXXXX"
-                      className="w-full text-xs sm:text-sm bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#244C32]"
+                      className="w-full text-xs sm:text-sm bg-white border border-gray-300 rounded-md px-3.5 py-2.5 focus:outline-none focus:border-[#244C32] focus:ring-1 focus:ring-[#244C32] transition-colors"
                     />
                   </div>
 
@@ -183,7 +184,7 @@ export default function CheckoutModal() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="email@example.com"
-                      className="w-full text-xs sm:text-sm bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#244C32]"
+                      className="w-full text-xs sm:text-sm bg-white border border-gray-300 rounded-md px-3.5 py-2.5 focus:outline-none focus:border-[#244C32] focus:ring-1 focus:ring-[#244C32] transition-colors"
                     />
                   </div>
                 </div>
@@ -198,22 +199,24 @@ export default function CheckoutModal() {
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder="বাসা নং, রোড নং, এলাকা, থানা ও জেলা উল্লেখ করুন..."
-                    className="w-full text-xs sm:text-sm bg-white border border-gray-300 rounded-xl px-3.5 py-2 focus:outline-none focus:border-[#244C32]"
+                    className="w-full text-xs sm:text-sm bg-white border border-gray-300 rounded-md px-3.5 py-2 focus:outline-none focus:border-[#244C32] focus:ring-1 focus:ring-[#244C32] transition-colors"
                   ></textarea>
                 </div>
               </div>
             </div>
 
             {/* Step 2: Delivery Area */}
-            <div className="bg-[#FAF8F0] p-5 rounded-2xl border border-gray-100 space-y-3">
+            <div className="bg-gray-50/70 p-4 sm:p-5 rounded-lg border border-gray-200 space-y-3">
               <h4 className="font-bold text-sm text-[#244C32] flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-[#244C32] text-white text-xs flex items-center justify-center font-bold">২</span>
+                <span className="w-5 h-5 rounded bg-[#244C32] text-white text-xs flex items-center justify-center font-bold">২</span>
                 <span>ডেলিভারি এরিয়া নির্বাচন করুন</span>
               </h4>
 
               <div className="grid grid-cols-2 gap-3">
-                <label className={`cursor-pointer p-3.5 rounded-xl border flex flex-col justify-between transition-all ${
-                  cityArea === 'dhaka' ? 'border-[#244C32] bg-white ring-2 ring-[#244C32]/20' : 'border-gray-200 bg-white/60'
+                <label className={`cursor-pointer p-3 rounded-md border flex flex-col justify-between transition-colors ${
+                  cityArea === 'dhaka' 
+                    ? 'border-[#244C32] bg-white ring-1 ring-[#244C32]' 
+                    : 'border-gray-200 hover:border-gray-300 bg-white'
                 }`}>
                   <input
                     type="radio"
@@ -226,8 +229,10 @@ export default function CheckoutModal() {
                   <div className="text-xs text-gray-500 mt-1">চার্জ: ৳{dhakaFee} (২৪-৪৮ ঘণ্টা)</div>
                 </label>
 
-                <label className={`cursor-pointer p-3.5 rounded-xl border flex flex-col justify-between transition-all ${
-                  cityArea === 'outside' ? 'border-[#244C32] bg-white ring-2 ring-[#244C32]/20' : 'border-gray-200 bg-white/60'
+                <label className={`cursor-pointer p-3 rounded-md border flex flex-col justify-between transition-colors ${
+                  cityArea === 'outside' 
+                    ? 'border-[#244C32] bg-white ring-1 ring-[#244C32]' 
+                    : 'border-gray-200 hover:border-gray-300 bg-white'
                 }`}>
                   <input
                     type="radio"
@@ -242,23 +247,25 @@ export default function CheckoutModal() {
               </div>
 
               {cartTotal >= freeThreshold && (
-                <div className="text-xs font-bold text-emerald-800 bg-emerald-100/70 p-2 rounded-lg flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+                <div className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 p-2.5 rounded-md flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
                   <span>৳{freeThreshold}+ শপিংয়ে আপনার ডেলিভারি চার্জ সম্পূর্ণ ফ্রি!</span>
                 </div>
               )}
             </div>
 
             {/* Step 3: Payment Method */}
-            <div className="bg-[#FAF8F0] p-5 rounded-2xl border border-gray-100 space-y-3">
+            <div className="bg-gray-50/70 p-4 sm:p-5 rounded-lg border border-gray-200 space-y-3">
               <h4 className="font-bold text-sm text-[#244C32] flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-[#244C32] text-white text-xs flex items-center justify-center font-bold">৩</span>
+                <span className="w-5 h-5 rounded bg-[#244C32] text-white text-xs flex items-center justify-center font-bold">৩</span>
                 <span>পেমেন্ট পদ্ধতি</span>
               </h4>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <label className={`cursor-pointer p-3 rounded-xl border text-center transition-all ${
-                  paymentMethod === 'cod' ? 'border-[#244C32] bg-white ring-2 ring-[#244C32]/20 font-bold' : 'border-gray-200 bg-white/60 text-gray-700'
+                <label className={`cursor-pointer p-3 rounded-md border text-center transition-colors ${
+                  paymentMethod === 'cod' 
+                    ? 'border-[#244C32] bg-white ring-1 ring-[#244C32] font-bold text-[#244C32]' 
+                    : 'border-gray-200 hover:border-gray-300 bg-white text-gray-700'
                 }`}>
                   <input
                     type="radio"
@@ -271,8 +278,10 @@ export default function CheckoutModal() {
                   <span className="text-[10px] text-gray-500">পণ্য পেয়ে টাকা দিন</span>
                 </label>
 
-                <label className={`cursor-pointer p-3 rounded-xl border text-center transition-all ${
-                  paymentMethod === 'bkash' ? 'border-[#E2136E] bg-white ring-2 ring-[#E2136E]/20 font-bold text-[#E2136E]' : 'border-gray-200 bg-white/60 text-gray-700'
+                <label className={`cursor-pointer p-3 rounded-md border text-center transition-colors ${
+                  paymentMethod === 'bkash' 
+                    ? 'border-[#E2136E] bg-[#E2136E]/5 ring-1 ring-[#E2136E] font-bold text-[#E2136E]' 
+                    : 'border-gray-200 hover:border-gray-300 bg-white text-gray-700'
                 }`}>
                   <input
                     type="radio"
@@ -285,8 +294,10 @@ export default function CheckoutModal() {
                   <span className="text-[10px] text-gray-500">ম্যানুয়াল/মার্চেন্ট পে</span>
                 </label>
 
-                <label className={`cursor-pointer p-3 rounded-xl border text-center transition-all ${
-                  paymentMethod === 'nagad' ? 'border-[#F7941D] bg-white ring-2 ring-[#F7941D]/20 font-bold text-[#F7941D]' : 'border-gray-200 bg-white/60 text-gray-700'
+                <label className={`cursor-pointer p-3 rounded-md border text-center transition-colors ${
+                  paymentMethod === 'nagad' 
+                    ? 'border-[#F7941D] bg-[#F7941D]/5 ring-1 ring-[#F7941D] font-bold text-[#F7941D]' 
+                    : 'border-gray-200 hover:border-gray-300 bg-white text-gray-700'
                 }`}>
                   <input
                     type="radio"
@@ -306,8 +317,8 @@ export default function CheckoutModal() {
           {/* Right Summary: 5 cols */}
           <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
             
-            <div className="bg-white rounded-2xl border border-gray-200 p-5 space-y-4 shadow-sm">
-              <h4 className="font-extrabold text-sm text-[#244C32] border-b pb-3">
+            <div className="bg-white rounded-lg border border-gray-200 p-4 sm:p-5 space-y-4">
+              <h4 className="font-bold text-sm text-[#244C32] border-b border-gray-200 pb-3">
                 অর্ডার সারাংশ ({cart.length} টি আইটেম)
               </h4>
 
@@ -316,9 +327,9 @@ export default function CheckoutModal() {
                 {cart.map((item) => (
                   <div key={item.product.id} className="flex items-center justify-between gap-2 border-b border-gray-100 pb-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <img src={item.product.image} alt={item.product.nameBn} className="w-10 h-10 rounded-lg object-cover shrink-0" />
+                      <img src={item.product.image} alt={item.product.nameBn} className="w-10 h-10 rounded-md object-cover border border-gray-100 shrink-0" />
                       <div className="min-w-0">
-                        <p className="font-bold text-gray-800 truncate">{item.product.nameBn}</p>
+                        <p className="font-semibold text-gray-800 truncate">{item.product.nameBn}</p>
                         <p className="text-[11px] text-gray-500">{item.product.unit} × {item.quantity}</p>
                       </div>
                     </div>
@@ -358,26 +369,29 @@ export default function CheckoutModal() {
             </div>
 
             {/* Submit Button */}
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               <button
                 type="submit"
                 disabled={isSubmitting || cart.length === 0}
-                className="w-full bg-[#244C32] hover:bg-[#1A3824] disabled:bg-gray-400 text-[#FAF8F0] py-4 rounded-2xl font-black text-base shadow-xl hover:shadow-2xl transition-all duration-300 flex items-center justify-center gap-2"
+                className="w-full h-12 bg-[#244C32] hover:bg-[#1B3B27] active:bg-[#142C1D] disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-md font-bold text-sm tracking-wide shadow-xs transition-colors duration-150 flex items-center justify-center gap-2 cursor-pointer border border-[#1B3B27]"
               >
                 {isSubmitting ? (
-                  <span>অর্ডার প্রসেস হচ্ছে...</span>
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <span>অর্ডার প্রসেসিং হচ্ছে...</span>
+                  </div>
                 ) : (
                   <>
-                    <Sparkles className="w-5 h-5 text-[#E5B83F]" />
-                    <span>অর্ডার নিশ্চিত করুন (৳{grandTotal})</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <Lock className="w-4 h-4 text-emerald-300" />
+                    <span>অর্ডার নিশ্চিত করুন (৳{grandTotal.toLocaleString('en-IN')})</span>
+                    <ArrowRight className="w-4 h-4 text-white/80" />
                   </>
                 )}
               </button>
 
-              <div className="flex items-center justify-center gap-2 text-xs text-gray-500">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                <span>আপনার সকল তথ্য সম্পূর্ণ নিরাপদ ও সুরক্ষিত</span>
+              <div className="flex items-center justify-center gap-1.5 text-xs text-gray-500 font-medium">
+                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>ক্যাশ অন ডেলিভারি ও ১০০% নিরাপদ চেকআউট</span>
               </div>
             </div>
 

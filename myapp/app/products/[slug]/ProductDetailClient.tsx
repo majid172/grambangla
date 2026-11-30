@@ -302,11 +302,11 @@ function ProductDetailContent({ product, relatedProducts }: ProductDetailClientP
                   {/* Instant Order Channels: Call & WhatsApp */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                     <a
-                      href="tel:+8801312617206"
+                      href={`tel:${settings.hotline || '+8801312617206'}`}
                       className="h-10 px-3 bg-gray-50/80 hover:bg-gray-100 border border-gray-200 text-gray-700 hover:text-[#244C32] rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
                     >
                       <PhoneCall className="w-3.5 h-3.5 text-[#244C32]" />
-                      <span>ফোনে অর্ডার (01312617206)</span>
+                      <span>ফোনে অর্ডার ({settings.hotline || '01312617206'})</span>
                     </a>
 
                     <button
