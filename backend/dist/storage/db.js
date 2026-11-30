@@ -162,18 +162,40 @@ class SupabaseDatabase {
         },
         update: async (id, updates) => {
             const payload = {};
-            if (updates.nameBn)
+            if (updates.nameBn !== undefined)
                 payload.name_bn = updates.nameBn;
-            if (updates.nameEn)
+            if (updates.nameEn !== undefined)
                 payload.name_en = updates.nameEn;
-            if (updates.price)
+            if (updates.slug !== undefined)
+                payload.slug = updates.slug;
+            if (updates.category !== undefined)
+                payload.category = updates.category;
+            if (updates.categoryNameBn !== undefined)
+                payload.category_name_bn = updates.categoryNameBn;
+            if (updates.price !== undefined)
                 payload.price = updates.price;
+            if (updates.originalPrice !== undefined)
+                payload.original_price = updates.originalPrice;
+            if (updates.discountPercent !== undefined)
+                payload.discount_percent = updates.discountPercent;
+            if (updates.unit !== undefined)
+                payload.unit = updates.unit;
             if (updates.stockCount !== undefined)
                 payload.stock_count = updates.stockCount;
             if (updates.inStock !== undefined)
                 payload.in_stock = updates.inStock;
-            if (updates.image)
+            if (updates.featured !== undefined)
+                payload.featured = updates.featured;
+            if (updates.image !== undefined)
                 payload.image = updates.image;
+            if (updates.gallery !== undefined)
+                payload.gallery = updates.gallery;
+            if (updates.sourceLocation !== undefined)
+                payload.source_location = updates.sourceLocation;
+            if (updates.shortDescBn !== undefined)
+                payload.short_desc_bn = updates.shortDescBn;
+            if (updates.fullDescBn !== undefined)
+                payload.full_desc_bn = updates.fullDescBn;
             const { data, error } = await supabase.from('products').update(payload).eq('id', id).select().single();
             if (error || !data)
                 return null;

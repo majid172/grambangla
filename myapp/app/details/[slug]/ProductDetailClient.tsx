@@ -75,6 +75,13 @@ function ProductDetailContent({ product, relatedProducts }: ProductDetailClientP
     });
   }, [product]);
 
+  useEffect(() => {
+    if (typeof document !== 'undefined' && product?.nameBn) {
+      const siteName = settings.storeName?.trim() || 'গ্রামবাংলা';
+      document.title = `${product.nameBn} - ${siteName} | খাঁটি খাবার`;
+    }
+  }, [product?.nameBn, settings.storeName]);
+
   const handleBuyNow = () => {
     addToCart(product, quantity);
     setIsCheckoutOpen(true);
@@ -89,10 +96,13 @@ function ProductDetailContent({ product, relatedProducts }: ProductDetailClientP
 
   const handleWhatsAppOrder = () => {
     trackContact('whatsapp', 'product_detail');
+    const siteName = settings.storeName?.trim() || 'গ্রামবাংলা';
     const text = encodeURIComponent(
-      `হ্যালো KIKU, আমি "${product.nameBn}" (${product.unit}) ${quantity}টি অর্ডার করতে চাই। মূল্য: ৳${product.price * quantity}।`
+      `হ্যালো ${siteName}, আমি "${product.nameBn}" (${product.unit}) ${quantity}টি অর্ডার করতে চাই। মূল্য: ৳${product.price * quantity}।`
     );
-    window.open(`https://wa.me/8801312617206?text=${text}`, '_blank');
+    const cleanNum = (settings.whatsapp || '01312617206').replace(/\D/g, '');
+    const fullNum = cleanNum.startsWith('88') ? cleanNum : `88${cleanNum}`;
+    window.open(`https://wa.me/${fullNum}?text=${text}`, '_blank');
   };
 
   return (

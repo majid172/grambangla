@@ -61,12 +61,6 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     fetchSettings();
   }, []);
 
-  useEffect(() => {
-    if (settings.storeName && typeof document !== 'undefined') {
-      document.title = `${settings.storeName} | খাঁটি খাবার, বাংলার স্বাদ`;
-    }
-  }, [settings.storeName]);
-
   const updateSettings = async (newSettings: Partial<StoreSettings>) => {
     const updated = { ...settings, ...newSettings };
     setSettings(updated);

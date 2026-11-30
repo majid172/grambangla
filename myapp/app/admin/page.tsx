@@ -95,7 +95,8 @@ export default function AdminPage() {
   const [productSearchQuery, setProductSearchQuery] = useState('');
   const [productCategoryFilter, setProductCategoryFilter] = useState<string>('all');
 
-  // New Product Form State
+  // Product Form State (Add / Edit)
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [newProdNameBn, setNewProdNameBn] = useState('');
   const [newProdNameEn, setNewProdNameEn] = useState('');
   const [newProdCategory, setNewProdCategory] = useState<'mustard-oil' | 'ghee' | 'honey' | 'rice' | 'pulses' | 'spices' | 'gur'>('mustard-oil');
@@ -103,6 +104,9 @@ export default function AdminPage() {
   const [newProdOriginalPrice, setNewProdOriginalPrice] = useState<number>(400);
   const [newProdUnit, setNewProdUnit] = useState('১ লিটার');
   const [newProdLocation, setNewProdLocation] = useState('সিরাজগঞ্জ');
+  const [newProdStockCount, setNewProdStockCount] = useState<number>(50);
+  const [newProdInStock, setNewProdInStock] = useState<boolean>(true);
+  const [newProdShortDesc, setNewProdShortDesc] = useState<string>('');
   const [newProdImage, setNewProdImage] = useState('https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=800&q=80');
 
   // New Coupon Form State
@@ -210,47 +214,136 @@ export default function AdminPage() {
     }
   };
 
-  // Handle Add Product
-  const handleAddProduct = (e: React.FormEvent) => {
+  // Start Add Product Modal
+  const handleStartAddProduct = () => {
+    setEditingProduct(null);
+    setNewProdNameBn('');
+    setNewProdNameEn('');
+    setNewProdCategory('mustard-oil');
+    setNewProdPrice(350);
+    setNewProdOriginalPrice(400);
+    setNewProdUnit('১ লিটার');
+    setNewProdLocation('সিরাজগঞ্জ');
+    setNewProdStockCount(50);
+    setNewProdInStock(true);
+    setNewProdShortDesc('গ্রামবাংলার নিজস্ব তত্ত্বাবধানে প্রস্তুত শতভাগ খাঁটি ও প্রাকৃতিক খাবার।');
+    setNewProdImage('https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=800&q=80');
+    setIsAddProductOpen(true);
+  };
+
+  // Start Edit Product Modal
+  const handleStartEditProduct = (p: Product) => {
+    setEditingProduct(p);
+    setNewProdNameBn(p.nameBn);
+    setNewProdNameEn(p.nameEn || '');
+    setNewProdCategory(p.category);
+    setNewProdPrice(p.price);
+    setNewProdOriginalPrice(p.originalPrice || p.price);
+    setNewProdUnit(p.unit);
+    setNewProdLocation(p.sourceLocation || '');
+    setNewProdStockCount(p.stockCount ?? 50);
+    setNewProdInStock(p.inStock ?? true);
+    setNewProdShortDesc(p.shortDescBn || '');
+    setNewProdImage(p.image);
+    setIsAddProductOpen(true);
+  };
+
+  // Handle Save Product (Add or Edit)
+  const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newProdNameBn) return;
     triggerTopProgress(600);
 
-    const newSlug = newProdNameEn ? newProdNameEn.toLowerCase().replace(/\s+/g, '-') : `product-${Date.now()}`;
-    const newProduct: Product = {
-      id: `prod-${Date.now()}`,
-      slug: newSlug,
-      nameBn: newProdNameBn,
-      nameEn: newProdNameEn || newProdNameBn,
-      category: newProdCategory,
-      categoryNameBn: newProdCategory === 'mustard-oil' ? 'সরিষার তেল' : 'অর্গানিক ফুড',
-      shortDescBn: 'গ্রামবাংলার নিজস্ব তত্ত্বাবধানে প্রস্তুত শতভাগ খাঁটি ও প্রাকৃতিক খাবার।',
-      fullDescBn: 'কোনো প্রকার প্রিজারভেটিভ বা ভেজাল ছাড়া বিশুদ্ধ দেশীয় উপায়ে তৈরি।',
-      price: Number(newProdPrice),
-      originalPrice: Number(newProdOriginalPrice),
-      discountPercent: Math.round(((newProdOriginalPrice - newProdPrice) / newProdOriginalPrice) * 100),
-      unit: newProdUnit,
-      inStock: true,
-      stockCount: 50,
-      rating: 5.0,
-      reviewCount: 1,
-      featured: true,
-      image: newProdImage,
-      gallery: [newProdImage],
-      sourceLocation: newProdLocation,
-      nutritionalHighlights: ['১০০% বিশুদ্ধ', 'প্রিজারভেটিভ মুক্ত']
+    const categoryNames: Record<string, string> = {
+      'mustard-oil': 'সরিষার তেল',
+      'ghee': 'গাওয়া ঘি',
+      'honey': 'প্রাকৃতিক মধু',
+      'gur': 'খেজুরের গুড়',
+      'rice': 'দেশি চাল',
+      'spices': 'খাঁটি মসলা',
+      'pulses': 'ডাল ও শস্য'
     };
 
-    const updated = [newProduct, ...products];
-    setProducts(updated);
+    if (editingProduct) {
+      // EDIT MODE
+      const updatedFields: Partial<Product> = {
+        nameBn: newProdNameBn,
+        nameEn: newProdNameEn || newProdNameBn,
+        category: newProdCategory,
+        categoryNameBn: categoryNames[newProdCategory] || 'অর্গানিক ফুড',
+        price: Number(newProdPrice),
+        originalPrice: Number(newProdOriginalPrice),
+        discountPercent: newProdOriginalPrice > newProdPrice
+          ? Math.round(((newProdOriginalPrice - newProdPrice) / newProdOriginalPrice) * 100)
+          : 0,
+        unit: newProdUnit,
+        inStock: newProdInStock,
+        stockCount: Number(newProdStockCount),
+        sourceLocation: newProdLocation,
+        image: newProdImage,
+        shortDescBn: newProdShortDesc,
+      };
 
-    // Save to Database (Supabase + Express)
-    api.products.create(newProduct).catch(() => { });
+      const updated = products.map((p) =>
+        p.id === editingProduct.id ? { ...p, ...updatedFields } : p
+      );
+      setProducts(updated);
 
-    setIsAddProductOpen(false);
-    showToast(`নতুন পণ্য "${newProdNameBn}" সফলভাবে যুক্ত হয়েছে!`);
-    setNewProdNameBn('');
-    setNewProdNameEn('');
+      try {
+        await api.products.update(editingProduct.id, updatedFields);
+      } catch (err) {
+        console.error('Failed to update product in DB:', err);
+      }
+
+      setIsAddProductOpen(false);
+      setEditingProduct(null);
+      showToast(`"${newProdNameBn}" সফলভাবে আপডেট করা হয়েছে!`);
+    } else {
+      // CREATE MODE
+      const newSlug = newProdNameEn
+        ? newProdNameEn.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+        : `product-${Date.now()}`;
+
+      const newProduct: Product = {
+        id: `prod-${Date.now()}`,
+        slug: newSlug || `product-${Date.now()}`,
+        nameBn: newProdNameBn,
+        nameEn: newProdNameEn || newProdNameBn,
+        category: newProdCategory,
+        categoryNameBn: categoryNames[newProdCategory] || 'অর্গানিক ফুড',
+        shortDescBn: newProdShortDesc || 'গ্রামবাংলার নিজস্ব তত্ত্বাবধানে প্রস্তুত শতভাগ খাঁটি ও প্রাকৃতিক খাবার।',
+        fullDescBn: 'কোনো প্রকার প্রিজারভেটিভ বা ভেজাল ছাড়া বিশুদ্ধ দেশীয় উপায়ে তৈরি।',
+        price: Number(newProdPrice),
+        originalPrice: Number(newProdOriginalPrice),
+        discountPercent: newProdOriginalPrice > newProdPrice
+          ? Math.round(((newProdOriginalPrice - newProdPrice) / newProdOriginalPrice) * 100)
+          : 0,
+        unit: newProdUnit,
+        inStock: newProdInStock,
+        stockCount: Number(newProdStockCount),
+        rating: 5.0,
+        reviewCount: 1,
+        featured: true,
+        image: newProdImage,
+        gallery: [newProdImage],
+        sourceLocation: newProdLocation,
+        nutritionalHighlights: ['১০০% বিশুদ্ধ', 'প্রিজারভেটিভ মুক্ত']
+      };
+
+      const updated = [newProduct, ...products];
+      setProducts(updated);
+
+      try {
+        await api.products.create(newProduct);
+      } catch (err) {
+        console.error('Failed to create product in DB:', err);
+      }
+
+      setIsAddProductOpen(false);
+      showToast(`নতুন পণ্য "${newProdNameBn}" সফলভাবে যুক্ত হয়েছে!`);
+      setNewProdNameBn('');
+      setNewProdNameEn('');
+    }
   };
 
   // Handle Delete Product
@@ -658,7 +751,7 @@ export default function AdminPage() {
             {/* Quick Action Button */}
             {activeTab === 'products' && (
               <button
-                onClick={() => setIsAddProductOpen(true)}
+                onClick={handleStartAddProduct}
                 className="h-9 px-3 bg-[#244C32] hover:bg-[#1A3824] text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-2xs cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5 text-[#E5B83F]" />
@@ -1120,7 +1213,7 @@ export default function AdminPage() {
                   </select>
 
                   <button
-                    onClick={() => setIsAddProductOpen(true)}
+                    onClick={handleStartAddProduct}
                     className="h-9 px-4 bg-[#244C32] hover:bg-[#1A3824] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 shadow-2xs cursor-pointer"
                   >
                     <Plus className="w-4 h-4 text-[#E5B83F]" />
@@ -1207,6 +1300,13 @@ export default function AdminPage() {
                               >
                                 <Eye className="w-3.5 h-3.5" />
                               </Link>
+                              <button
+                                onClick={() => handleStartEditProduct(p)}
+                                title="পণ্য সম্পাদনা করুন (Edit)"
+                                className="p-1.5 rounded-lg border border-gray-200 hover:border-amber-500 text-gray-600 hover:text-amber-700 hover:bg-amber-50 transition-colors cursor-pointer"
+                              >
+                                <Edit3 className="w-3.5 h-3.5" />
+                              </button>
                               <button
                                 onClick={() => handleDeleteProduct(p.id)}
                                 title="মুছে ফেলুন"
@@ -1618,16 +1718,25 @@ export default function AdminPage() {
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-gray-200 relative my-6">
 
             <button
-              onClick={() => setIsAddProductOpen(false)}
-              className="absolute top-5 right-5 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center"
+              onClick={() => {
+                setIsAddProductOpen(false);
+                setEditingProduct(null);
+              }}
+              className="absolute top-5 right-5 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
 
-            <h3 className="font-black text-lg text-[#244C32] mb-1">নতুন পণ্য যুক্ত করুন</h3>
-            <p className="text-xs text-gray-500 mb-5">প্রয়োজনীয় তথ্য দিয়ে সরাসরি স্টোর ক্যাটালগে যুক্ত করুন</p>
+            <h3 className="font-black text-lg text-[#244C32] mb-1">
+              {editingProduct ? 'পণ্য সম্পাদনা করুন (Edit Product)' : 'নতুন পণ্য যুক্ত করুন'}
+            </h3>
+            <p className="text-xs text-gray-500 mb-5">
+              {editingProduct
+                ? `আইডি: ${editingProduct.id} • তথ্য পরিবর্তন করে সংরক্ষণ করুন`
+                : 'প্রয়োজনীয় তথ্য দিয়ে সরাসরি স্টোর ক্যাটালগে যুক্ত করুন'}
+            </p>
 
-            <form onSubmit={handleAddProduct} className="space-y-4">
+            <form onSubmit={handleSaveProduct} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-gray-700 mb-1">পণ্যের নাম (বাংলা) *</label>
                 <input
@@ -1657,7 +1766,7 @@ export default function AdminPage() {
                   <select
                     value={newProdCategory}
                     onChange={(e) => setNewProdCategory(e.target.value as any)}
-                    className="w-full text-xs bg-gray-50 border border-gray-300 rounded-xl px-3 py-2.5 font-semibold text-gray-700 focus:outline-none"
+                    className="w-full text-xs bg-gray-50 border border-gray-300 rounded-xl px-3 py-2.5 font-semibold text-gray-700 focus:outline-none focus:border-[#244C32]"
                   >
                     <option value="mustard-oil">সরিষার তেল</option>
                     <option value="ghee">গাওয়া ঘি</option>
@@ -1665,6 +1774,7 @@ export default function AdminPage() {
                     <option value="gur">খেজুরের গুড়</option>
                     <option value="rice">চাল</option>
                     <option value="spices">মসলা</option>
+                    <option value="pulses">ডাল ও শস্য</option>
                   </select>
                 </div>
 
@@ -1705,6 +1815,30 @@ export default function AdminPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">স্টক পরিমাণ (সংখ্যা)</label>
+                  <input
+                    type="number"
+                    value={newProdStockCount}
+                    onChange={(e) => setNewProdStockCount(Number(e.target.value))}
+                    className="w-full text-xs bg-gray-50 border border-gray-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#244C32]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">স্টক স্ট্যাটাস</label>
+                  <select
+                    value={newProdInStock ? 'in' : 'out'}
+                    onChange={(e) => setNewProdInStock(e.target.value === 'in')}
+                    className="w-full text-xs bg-gray-50 border border-gray-300 rounded-xl px-3 py-2.5 font-semibold text-gray-700 focus:outline-none focus:border-[#244C32]"
+                  >
+                    <option value="in">✓ স্টকে আছে</option>
+                    <option value="out">✕ স্টক আউট</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
                   <label className="block text-xs font-bold text-gray-700 mb-1">উৎস / জেলা</label>
                   <input
                     type="text"
@@ -1726,19 +1860,43 @@ export default function AdminPage() {
                 </div>
               </div>
 
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">সংক্ষিপ্ত বিবরণ</label>
+                <textarea
+                  rows={2}
+                  value={newProdShortDesc}
+                  onChange={(e) => setNewProdShortDesc(e.target.value)}
+                  placeholder="পণ্যের গুণাগুণ ও বিশেষত্ব..."
+                  className="w-full text-xs bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 focus:outline-none focus:border-[#244C32]"
+                ></textarea>
+              </div>
+
               <div className="pt-2 flex justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => setIsAddProductOpen(false)}
-                  className="px-4 py-2.5 rounded-xl border border-gray-300 text-xs font-bold hover:bg-gray-100"
+                  onClick={() => {
+                    setIsAddProductOpen(false);
+                    setEditingProduct(null);
+                  }}
+                  className="px-4 py-2.5 rounded-xl border border-gray-300 text-xs font-bold hover:bg-gray-100 cursor-pointer"
                 >
                   বাতিল
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 bg-[#244C32] hover:bg-[#1A3824] text-white rounded-xl text-xs font-bold shadow-md cursor-pointer"
+                  className="px-6 py-2.5 bg-[#244C32] hover:bg-[#1A3824] text-white rounded-xl text-xs font-bold shadow-md cursor-pointer flex items-center gap-1.5"
                 >
-                  পণ্য যুক্ত করুন
+                  {editingProduct ? (
+                    <>
+                      <Save className="w-4 h-4 text-[#E5B83F]" />
+                      <span>পরিবর্তন সংরক্ষণ করুন</span>
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="w-4 h-4 text-[#E5B83F]" />
+                      <span>পণ্য যুক্ত করুন</span>
+                    </>
+                  )}
                 </button>
               </div>
             </form>

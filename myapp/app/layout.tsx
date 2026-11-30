@@ -2,19 +2,36 @@ import type { Metadata } from "next";
 import "./globals.css";
 import FacebookPixel from "@/components/FacebookPixel";
 import TopProgressBar from "@/components/TopProgressBar";
+import DynamicPageTitle from "@/components/DynamicPageTitle";
 import { SettingsProvider } from "@/context/SettingsContext";
+import { api } from "@/lib/api";
 
-export const metadata: Metadata = {
-  title: "গ্রামবাংলা | খাঁটি খাবার, বাংলার স্বাদ - গ্রামবাংলা Organic Food",
-  description: "গ্রামবাংলা (GramBangla) - খাঁটি সরিষার তেল, ঘি, সুন্দরবনের মধু এবং শতভাগ বিশুদ্ধ দেশীয় খাবার সরাসরি আপনার ঘরে। Premium Organic & Traditional Bangladeshi Food.",
-  keywords: ["গ্রামবাংলা", "গ্রামবাংলা", "সরিষার তেল", "খাঁটি ঘি", "সুন্দরবনের মধু", "দেশি চাল", "অর্গানিক ফুড", "Bangladeshi organic food", "Pure Mustard Oil", "Desi Ghee"],
-  openGraph: {
-    title: "গ্রামবাংলা | খাঁটি খাবার, বাংলার স্বাদ",
-    description: "প্রকৃতির বিশুদ্ধতা, আপনার পরিবারের জন্য। ১০০% খাঁটি ও ঐতিহ্যবাহী দেশীয় খাবার।",
-    type: "website",
-    locale: "bn_BD",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  let siteName = "গ্রামবাংলা";
+  try {
+    const res = await api.settings.get();
+    if (res?.data?.storeName) {
+      siteName = res.data.storeName;
+    }
+  } catch {
+    // fallback
+  }
+
+  return {
+    title: {
+      default: `${siteName} | খাঁটি খাবার, বাংলার স্বাদ`,
+      template: `%s | ${siteName}`,
+    },
+    description: `${siteName} - খাঁটি সরিষার তেল, ঘি, সুন্দরবনের মধু এবং শতভাগ বিশুদ্ধ দেশীয় খাবার সরাসরি আপনার ঘরে।`,
+    keywords: [siteName, "সরিষার তেল", "খাঁটি ঘি", "সুন্দরবনের মধু", "দেশি চাল", "অর্গানিক ফুড"],
+    openGraph: {
+      title: `${siteName} | খাঁটি খাবার, বাংলার স্বাদ`,
+      description: "প্রকৃতির বিশুদ্ধতা, আপনার পরিবারের জন্য। ১০০% খাঁটি ও ঐতিহ্যবাহী দেশীয় খাবার।",
+      type: "website",
+      locale: "bn_BD",
+    },
+  };
+}
 
 export default function RootLayout({
   children,
@@ -38,6 +55,7 @@ export default function RootLayout({
       >
         <TopProgressBar />
         <SettingsProvider>
+          <DynamicPageTitle />
           <FacebookPixel />
           {children}
         </SettingsProvider>
