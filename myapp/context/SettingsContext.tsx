@@ -12,11 +12,11 @@ interface SettingsContextType {
 }
 
 const DEFAULT_SETTINGS: StoreSettings = {
-  storeName: '',
-  hotline: '',
-  whatsapp: '',
-  email: '',
-  address: '',
+  storeName: 'গ্রামবাংলা',
+  hotline: '01312617206',
+  whatsapp: '01312617206',
+  email: 'info@grambangla.com',
+  address: 'ঢাকা, বাংলাদেশ',
   deliveryDhaka: 70,
   deliveryOutside: 130,
   freeShippingThreshold: 2000,
@@ -60,6 +60,12 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     fetchSettings();
   }, []);
+
+  useEffect(() => {
+    if (settings.storeName && typeof document !== 'undefined') {
+      document.title = `${settings.storeName} | খাঁটি খাবার, বাংলার স্বাদ`;
+    }
+  }, [settings.storeName]);
 
   const updateSettings = async (newSettings: Partial<StoreSettings>) => {
     const updated = { ...settings, ...newSettings };

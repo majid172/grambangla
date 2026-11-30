@@ -47,7 +47,7 @@ export default function Navbar() {
     { name: 'হোম', href: '/' },
     { name: 'শপ', href: '/shop' },
     { name: 'ক্যাটাগরি', href: '/categories' },
-    { name: 'কেন গ্রামবাংলা', href: '/#why-us' },
+    { name: `কেন ${settings.storeName || 'গ্রামবাংলা'}`, href: '/#why-us' },
     { name: 'গ্রাহক মতামত', href: '/#reviews' },
     { name: 'যোগাযোগ', href: '/contact' },
   ];
@@ -98,7 +98,7 @@ export default function Navbar() {
               <div className="flex flex-col">
                 <div className="flex items-center gap-1">
                   <span className="font-extrabold text-2xl sm:text-2xl tracking-tight text-[#244C32]">
-                    গ্রামবাংলা
+                    {settings.storeName || 'গ্রামবাংলা'}
                   </span>
                   <span className="text-xs bg-[#E5B83F]/30 text-[#244C32] font-bold px-1.5 py-0.5 rounded">
                     অর্গানিক
@@ -222,7 +222,7 @@ export default function Navbar() {
                 <ChevronRight className="w-4 h-4 text-[#E5B83F]" />
               </Link>
               <div className="text-center text-xs text-gray-500">
-                জরুরি প্রয়োজনে কল করুন: <a href="tel:+8801312617206" className="text-[#244C32] font-bold">01312617206</a>
+                জরুরি প্রয়োজনে কল করুন: <a href={`tel:${settings.hotline || '01312617206'}`} className="text-[#244C32] font-bold">{settings.hotline || '01312617206'}</a>
               </div>
             </div>
           </div>

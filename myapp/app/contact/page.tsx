@@ -167,7 +167,7 @@ function ContactContent() {
                 </div>
               </div>
               <a
-                href={`https://wa.me/88${(settings.whatsapp || '01700123456').replace(/\D/g, '')}?text=${encodeURIComponent('হ্যালো গ্রামবাংলা, আমি কিছু তথ্য জানতে চাচ্ছি।')}`}
+                href={`https://wa.me/88${(settings.whatsapp || '01700123456').replace(/\D/g, '')}?text=${encodeURIComponent(`হ্যালো ${settings.storeName || 'গ্রামবাংলা'}, আমি কিছু তথ্য জানতে চাচ্ছি।`)}`}
                 target="_blank"
                 rel="noreferrer"
                 className="mt-4 text-xs font-bold text-emerald-700 hover:underline flex items-center gap-1"

@@ -128,7 +128,7 @@ export default function CartDrawer() {
                 </div>
                 <h4 className="font-bold text-[#244C32] text-lg">আপনার ব্যাগ খালি</h4>
                 <p className="text-xs text-gray-500 max-w-xs">
-                  গ্রামবাংলার খাঁটি সরিষার তেল, ঘি বা মধু যুক্ত করে আপনার সুস্থ জীবনের যাত্রা শুরু করুন।
+                  {settings.storeName || 'গ্রামবাংলা'}র খাঁটি সরিষার তেল, ঘি বা মধু যুক্ত করে আপনার সুস্থ জীবনের যাত্রা শুরু করুন।
                 </p>
                 <button
                   onClick={() => setIsCartOpen(false)}

@@ -12,20 +12,24 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const result = await api.products.getBySlugOrId(slug);
+  const [result, settingsRes] = await Promise.all([
+    api.products.getBySlugOrId(slug),
+    api.settings.get().catch(() => null),
+  ]);
   const product = result?.data;
+  const storeName = settingsRes?.data?.storeName || 'গ্রামবাংলা';
 
   if (!product) {
     return {
-      title: 'পণ্য পাওয়া যায়নি - গ্রামবাংলা',
+      title: `পণ্য পাওয়া যায়নি - ${storeName}`,
     };
   }
 
   return {
-    title: `${product.nameBn} - গ্রামবাংলা | খাঁটি খাবার`,
+    title: `${product.nameBn} - ${storeName} | খাঁটি খাবার`,
     description: product.shortDescBn,
     openGraph: {
-      title: `${product.nameBn} | গ্রামবাংলা`,
+      title: `${product.nameBn} | ${storeName}`,
       description: product.shortDescBn,
       images: [product.image],
     },

@@ -69,7 +69,7 @@ export default function AdminPage() {
   const [customers, setCustomers] = useState<AdminCustomer[]>([]);
   const [coupons, setCoupons] = useState<AdminCoupon[]>([]);
   const [settings, setSettings] = useState<StoreSettings>({
-    storeName: '',
+    storeName: 'গ্রামবাংলা',
     hotline: '',
     whatsapp: '',
     email: '',
@@ -400,7 +400,7 @@ export default function AdminPage() {
             <div className="w-14 h-14 bg-[#244C32] rounded-2xl flex items-center justify-center mx-auto text-[#E5B83F] shadow-lg">
               <Leaf className="w-8 h-8" />
             </div>
-            <h2 className="text-2xl font-black text-[#244C32]">গ্রামবাংলা অ্যাডমিন</h2>
+            <h2 className="text-2xl font-black text-[#244C32]">{settings.storeName || 'গ্রামবাংলা'} অ্যাডমিন</h2>
             <p className="text-xs text-gray-500 font-medium">নিরাপদ স্টোর ম্যানেজমেন্ট পোর্টাল</p>
           </div>
 
@@ -483,7 +483,7 @@ export default function AdminPage() {
                 <Leaf className="w-5 h-5" />
               </div>
               <div>
-                <h1 className="font-extrabold text-base tracking-tight text-white">গ্রামবাংলা</h1>
+                <h1 className="font-extrabold text-base tracking-tight text-white">{settings.storeName || 'গ্রামবাংলা'}</h1>
                 <span className="text-[10px] text-emerald-200 uppercase tracking-widest font-semibold block">অ্যাডমিন প্যানেল</span>
               </div>
             </Link>
@@ -636,7 +636,7 @@ export default function AdminPage() {
             </button>
 
             <div>
-              <div className="text-xs text-gray-500 font-medium hidden sm:block">গ্রামবাংলা ইকমার্স প্ল্যাটফর্ম</div>
+              <div className="text-xs text-gray-500 font-medium hidden sm:block">{settings.storeName || 'গ্রামবাংলা'} ইকমার্স প্ল্যাটফর্ম</div>
               <h2 className="text-base sm:text-lg font-black text-[#244C32]">
                 {activeTab === 'overview' && 'ড্যাশবোর্ড ও বিশ্লেষণ'}
                 {activeTab === 'orders' && 'অর্ডার ব্যবস্থাপনা'}
@@ -1059,7 +1059,7 @@ export default function AdminPage() {
                                   <Eye className="w-3.5 h-3.5" />
                                 </button>
                                 <a
-                                  href={`https://wa.me/88${order.phone}?text=${encodeURIComponent(`আসসালামু আলাইকুম ${order.customerName}, গ্রামবাংলা থেকে আপনার অর্ডার #${order.orderId} সম্পর্কিত বার্তা:`)}`}
+                                  href={`https://wa.me/88${order.phone}?text=${encodeURIComponent(`আসসালামু আলাইকুম ${order.customerName}, ${settings.storeName || 'গ্রামবাংলা'} থেকে আপনার অর্ডার #${order.orderId} সম্পর্কিত বার্তা:`)}`}
                                   target="_blank"
                                   title="হোয়াটসঅ্যাপে মেসেজ পাঠান"
                                   className="p-1.5 rounded-lg border border-emerald-200 text-emerald-600 hover:bg-emerald-50 transition-colors"
@@ -1511,7 +1511,7 @@ export default function AdminPage() {
                   <div className="w-8 h-8 rounded-xl bg-[#244C32] text-[#E5B83F] flex items-center justify-center font-bold">
                     <Leaf className="w-4 h-4" />
                   </div>
-                  <h3 className="font-extrabold text-lg text-[#244C32]">গ্রামবাংলা (GramBangla)</h3>
+                  <h3 className="font-extrabold text-lg text-[#244C32]">{settings.storeName || 'গ্রামবাংলা'}</h3>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">খাঁটি খাবার, বাংলার স্বাদ • ধানমন্ডি, ঢাকা</p>
                 <p className="text-xs text-gray-500">হটলাইন: {settings.hotline}</p>
@@ -1599,7 +1599,7 @@ export default function AdminPage() {
               </button>
 
               <a
-                href={`https://wa.me/88${selectedOrderForInvoice.phone}?text=${encodeURIComponent(`আসসালামু আলাইকুম ${selectedOrderForInvoice.customerName}, গ্রামবাংলা থেকে আপনার অর্ডার #${selectedOrderForInvoice.orderId} (মোট ৳${selectedOrderForInvoice.total}) কনফার্ম হয়েছে।`)}`}
+                href={`https://wa.me/88${selectedOrderForInvoice.phone}?text=${encodeURIComponent(`আসসালামু আলাইকুম ${selectedOrderForInvoice.customerName}, ${settings.storeName || 'গ্রামবাংলা'} থেকে আপনার অর্ডার #${selectedOrderForInvoice.orderId} (মোট ৳${selectedOrderForInvoice.total}) কনফার্ম হয়েছে।`)}`}
                 target="_blank"
                 className="h-10 px-4 bg-[#25D366] hover:bg-[#1EBE5D] text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm"
               >

@@ -1,10 +1,12 @@
-﻿'use client';
+'use client';
 
 import React, { useState } from 'react';
 import { useCart } from '@/context/CartContext';
+import { useSettings } from '@/context/SettingsContext';
 import { X, Lock, Phone, Mail, User, CheckCircle2, ShieldCheck, Sparkles } from 'lucide-react';
 
 export default function AuthModal() {
+  const { settings } = useSettings();
   const { isAuthOpen, setIsAuthOpen, showToast } = useCart();
   const [tab, setTab] = useState<'login' | 'register'>('login');
 
@@ -26,7 +28,7 @@ export default function AuthModal() {
     e.preventDefault();
     if (!loginIdentifier) return;
     setLoggedInUser(loginIdentifier);
-    showToast('সফলভাবে লগইন হয়েছে! স্বাগতম গ্রামবাংলায়।');
+    showToast(`সফলভাবে লগইন হয়েছে! স্বাগতম ${settings.storeName || 'গ্রামবাংলা'}য়।`);
     setTimeout(() => {
       setIsAuthOpen(false);
     }, 1000);

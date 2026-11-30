@@ -1,6 +1,7 @@
-﻿'use client';
+'use client';
 
 import React from 'react';
+import { useSettings } from '@/context/SettingsContext';
 import {
   ShoppingBag,
   ArrowRight,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 
 export default function Hero() {
+  const { settings } = useSettings();
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-[#FAF8F0] via-[#FAF7EE] to-[#F3EEE0] pt-6 pb-16 lg:pt-14 lg:pb-24 border-b border-[#244C32]/10">
 
@@ -91,11 +93,11 @@ export default function Hero() {
               </a>
 
               <a
-                href="tel:+8801312617206"
+                href={`tel:${settings.hotline || '+8801312617206'}`}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-white hover:bg-gray-50 text-[#244C32] border-2 border-[#244C32]/20 hover:border-[#244C32] px-6 py-3.5 rounded-2xl text-sm font-bold shadow-sm transition-colors"
               >
                 <PhoneCall className="w-4 h-4 text-[#E5B83F]" />
-                <span>ফোনে সরাসরি অর্ডার (01312617206)</span>
+                <span>ফোনে সরাসরি অর্ডার ({settings.hotline || '01312617206'})</span>
               </a>
             </div>
 
@@ -108,7 +110,7 @@ export default function Hero() {
                 <img className="w-8 h-8 rounded-full border-2 border-white object-cover" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=80" alt="Customer" />
               </div>
               <div className="font-semibold text-gray-800">
-                <strong className="text-[#244C32] font-black">১২,৫০০+ পরিবার</strong> ঢাকা ও সারা দেশে নিয়মিত গ্রামবাংলার খাদ্যপণ্য গ্রহণ করছেন।
+                <strong className="text-[#244C32] font-black">১২,৫০০+ পরিবার</strong> ঢাকা ও সারা দেশে নিয়মিত {settings.storeName || 'গ্রামবাংলা'}র খাদ্যপণ্য গ্রহণ করছেন।
               </div>
             </div>
 
@@ -126,7 +128,7 @@ export default function Hero() {
                 <div className="relative h-80 sm:h-96 md:h-[430px] rounded-2xl overflow-hidden group">
                   <img
                     src="https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=1200&q=85"
-                    alt="গ্রামবাংলা খাঁটি সরিষার তেল ও গ্রামীণ ঐতিহ্য"
+                    alt={`${settings.storeName || 'গ্রামবাংলা'} খাঁটি সরিষার তেল ও গ্রামীণ ঐতিহ্য`}
                     className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
                   />
 

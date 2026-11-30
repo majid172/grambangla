@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { CartProvider, useCart } from '@/context/CartContext';
+import { useSettings } from '@/context/SettingsContext';
 import { api } from '@/lib/api';
 import { Product, Category } from '@/types';
 import Navbar from '@/components/Navbar';
@@ -31,6 +32,7 @@ import {
 
 function CategoriesContent() {
   const { addToCart } = useCart();
+  const { settings } = useSettings();
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
 
@@ -273,7 +275,7 @@ function CategoriesContent() {
               ভেজালমুক্ত ও খাঁটি খাবারের নিশ্চয়তা
             </h3>
             <p className="text-sm sm:text-base text-gray-200 max-w-2xl mx-auto leading-relaxed">
-              গ্রামবাংলা কোনো মধ্যস্বত্বভোগী ছাড়া সরাসরি কৃষক ও কারিগরদের থেকে খাদ্যপণ্য সংগ্রহ করে। আমাদের কোনো পণ্য পছন্দ না হলে বা কোয়ালিটিতে ত্রুটি থাকলে তাৎক্ষণিক ফুল রিফান্ড দেওয়া হয়।
+              {settings.storeName || 'গ্রামবাংলা'} কোনো মধ্যস্বত্বভোগী ছাড়া সরাসরি কৃষক ও কারিগরদের থেকে খাদ্যপণ্য সংগ্রহ করে। আমাদের কোনো পণ্য পছন্দ না হলে বা কোয়ালিটিতে ত্রুটি থাকলে তাৎক্ষণিক ফুল রিফান্ড দেওয়া হয়।
             </p>
             <div className="pt-2">
               <Link

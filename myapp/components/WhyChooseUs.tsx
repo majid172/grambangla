@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useSettings } from '@/context/SettingsContext';
 import {
   ShieldCheck,
   PackageCheck,
@@ -39,6 +40,7 @@ const TRUST_FEATURES = [
 ];
 
 export default function WhyChooseUs() {
+  const { settings } = useSettings();
   const iconMap: Record<string, React.ReactNode> = {
     ShieldCheck: <ShieldCheck className="w-7 h-7 text-[#244C32]" />,
     PackageCheck: <PackageCheck className="w-7 h-7 text-[#244C32]" />,
@@ -57,7 +59,7 @@ export default function WhyChooseUs() {
             <span>আমাদের প্রতিশ্রুতি</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-[#244C32] tracking-tight">
-            কেন গ্রামবাংলাকে বেছে নেবেন?
+            কেন {settings.storeName || 'গ্রামবাংলা'}কে বেছে নেবেন?
           </h2>
           <p className="mt-3 text-base text-gray-700">
             আমরা শুধু খাদ্যপণ্য বিক্রি করি না, প্রতিটি পরিবারের কাছে পৌঁছে দিই বিশুদ্ধতা, নিরাপত্তা এবং বাংলার ঐতিহ্যের আসল স্বাদ।

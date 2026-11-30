@@ -1,19 +1,23 @@
-﻿'use client';
+'use client';
 
 import React from 'react';
 import { useCart } from '@/context/CartContext';
+import { useSettings } from '@/context/SettingsContext';
 import { CheckCircle2, MessageCircle, ShoppingBag, Truck, Calendar, MapPin, Sparkles } from 'lucide-react';
 
 export default function OrderSuccessModal() {
   const { completedOrder, setCompletedOrder } = useCart();
+  const { settings } = useSettings();
 
   if (!completedOrder) return null;
 
   const handleWhatsAppInquiry = () => {
     const text = encodeURIComponent(
-      `হ্যালো গ্রামবাংলা, আমার অর্ডার আইডি ${completedOrder.orderId}। মোট প্রদেয় ৳${completedOrder.total}। আমি ডেলিভারি স্ট্যাটাস জানতে চাই।`
+      `হ্যালো ${settings.storeName || 'গ্রামবাংলা'}, আমার অর্ডার আইডি ${completedOrder.orderId}। মোট প্রদেয় ৳${completedOrder.total}। আমি ডেলিভারি স্ট্যাটাস জানতে চাই।`
     );
-    window.open(`https://wa.me/8801312617206?text=${text}`, '_blank');
+    const cleanNum = (settings.whatsapp || '01312617206').replace(/\D/g, '');
+    const fullNum = cleanNum.startsWith('88') ? cleanNum : `88${cleanNum}`;
+    window.open(`https://wa.me/${fullNum}?text=${text}`, '_blank');
   };
 
   return (
