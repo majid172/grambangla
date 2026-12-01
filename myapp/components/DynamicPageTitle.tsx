@@ -21,6 +21,20 @@ export default function DynamicPageTitle() {
       document.title = `ক্যাটাগরিসমূহ | ${siteName}`;
     } else if (pathname === '/contact') {
       document.title = `যোগাযোগ ও সাপোর্ট | ${siteName}`;
+    } else if (pathname === '/admin/orders') {
+      document.title = `অর্ডারসমূহ | অ্যাডমিন পোর্টাল | ${siteName}`;
+    } else if (pathname === '/admin/products' || pathname === '/admin/product' || pathname === '/admin/category') {
+      document.title = `পণ্য ক্যাটালগ | অ্যাডমিন পোর্টাল | ${siteName}`;
+    } else if (pathname.startsWith('/admin/products/add')) {
+      document.title = `নতুন পণ্য যোগ | অ্যাডমিন পোর্টাল | ${siteName}`;
+    } else if (pathname.startsWith('/admin/products/edit')) {
+      document.title = `পণ্য সম্পাদনা | অ্যাডমিন পোর্টাল | ${siteName}`;
+    } else if (pathname === '/admin/customers') {
+      document.title = `গ্রাহক ও লিডস | অ্যাডমিন পোর্টাল | ${siteName}`;
+    } else if (pathname === '/admin/coupons') {
+      document.title = `কুপন ও ছাড় | অ্যাডমিন পোর্টাল | ${siteName}`;
+    } else if (pathname === '/admin/settings') {
+      document.title = `স্টোর সেটিংস | অ্যাডমিন পোর্টাল | ${siteName}`;
     } else if (pathname.startsWith('/admin')) {
       document.title = `অ্যাডমিন পোর্টাল | ${siteName}`;
     } else if (pathname.startsWith('/details/') || pathname.startsWith('/products/')) {

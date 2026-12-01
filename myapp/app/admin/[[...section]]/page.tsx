@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
+import { useRouter, usePathname } from 'next/navigation';
 import {
   Product,
   OrderDetails,
@@ -62,7 +63,36 @@ export default function AdminPage() {
   const [authError, setAuthError] = useState('');
 
   // Navigation State
-  const [activeTab, setActiveTab] = useState<'overview' | 'orders' | 'products' | 'customers' | 'coupons' | 'settings' | 'add-product' | 'edit-product'>('overview');
+  const router = useRouter();
+  const pathname = usePathname() || '/admin';
+
+  type AdminTab = 'overview' | 'orders' | 'products' | 'customers' | 'coupons' | 'settings' | 'add-product' | 'edit-product';
+
+  const activeTab: AdminTab = useMemo(() => {
+    const clean = pathname.replace(/\/+$/, '');
+    if (clean === '/admin/orders') return 'orders';
+    if (clean === '/admin/products' || clean === '/admin/product' || clean === '/admin/category' || clean === '/admin/categories') return 'products';
+    if (clean === '/admin/products/add' || clean === '/admin/product/add') return 'add-product';
+    if (clean.startsWith('/admin/products/edit/') || clean.startsWith('/admin/product/edit/')) return 'edit-product';
+    if (clean === '/admin/customers') return 'customers';
+    if (clean === '/admin/coupons') return 'coupons';
+    if (clean === '/admin/settings') return 'settings';
+    return 'overview';
+  }, [pathname]);
+
+  const setActiveTab = (tab: AdminTab, productId?: string) => {
+    const routes: Record<AdminTab, string> = {
+      overview: '/admin',
+      orders: '/admin/orders',
+      products: '/admin/products',
+      'add-product': '/admin/products/add',
+      'edit-product': productId ? `/admin/products/edit/${productId}` : '/admin/products',
+      customers: '/admin/customers',
+      coupons: '/admin/coupons',
+      settings: '/admin/settings',
+    };
+    router.push(routes[tab]);
+  };
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -162,6 +192,29 @@ export default function AdminPage() {
     });
   }, []);
 
+  // Sync editingProduct when navigating directly to /admin/products/edit/[id]
+  useEffect(() => {
+    const match = pathname.match(/^\/admin\/products?\/edit\/(.+)$/);
+    if (match && products.length > 0) {
+      const targetId = decodeURIComponent(match[1]);
+      const found = products.find((p) => p.id === targetId || p.slug === targetId);
+      if (found && editingProduct?.id !== found.id) {
+        setEditingProduct(found);
+        setNewProdNameBn(found.nameBn);
+        setNewProdNameEn(found.nameEn || '');
+        setNewProdCategory(found.category);
+        setNewProdPrice(found.price);
+        setNewProdOriginalPrice(found.originalPrice || found.price);
+        setNewProdUnit(found.unit);
+        setNewProdLocation(found.sourceLocation || '');
+        setNewProdStockCount(found.stockCount ?? 50);
+        setNewProdInStock(found.inStock ?? true);
+        setNewProdShortDesc(found.shortDescBn || '');
+        setNewProdImage(found.image);
+      }
+    }
+  }, [pathname, products, editingProduct?.id]);
+
   // Save Orders in memory
   const updateOrdersState = (newOrders: OrderDetails[]) => {
     setOrders(newOrders);
@@ -249,7 +302,7 @@ export default function AdminPage() {
     setNewProdInStock(p.inStock ?? true);
     setNewProdShortDesc(p.shortDescBn || '');
     setNewProdImage(p.image);
-    setActiveTab('edit-product');
+    setActiveTab('edit-product', p.id);
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
