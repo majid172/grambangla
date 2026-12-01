@@ -352,13 +352,30 @@ export default function AdminPage() {
         const ctx = canvas.getContext('2d');
         if (ctx) {
           ctx.drawImage(img, 0, 0, width, height);
-          const compressed = canvas.toDataURL('image/webp', 0.85);
-          setNewProdImage(compressed);
+          const compressedDataUrl = canvas.toDataURL('image/webp', 0.8);
+          canvas.toBlob(
+            async (blob) => {
+              if (blob) {
+                const publicUrl = await api.storage.uploadProductImage(blob, 'webp');
+                if (publicUrl) {
+                  setNewProdImage(publicUrl);
+                  setIsUploadingImage(false);
+                  showToast('ছবি সফলভাবে ক্লাউড স্টোরেজে আপলোড হয়েছে!');
+                  return;
+                }
+              }
+              setNewProdImage(compressedDataUrl);
+              setIsUploadingImage(false);
+              showToast('ছবি সফলভাবে আপলোড করা হয়েছে!');
+            },
+            'image/webp',
+            0.82
+          );
         } else {
           setNewProdImage(dataUrl);
+          setIsUploadingImage(false);
+          showToast('ছবি সফলভাবে আপলোড করা হয়েছে!');
         }
-        setIsUploadingImage(false);
-        showToast('ছবি সফলভাবে আপলোড করা হয়েছে!');
       };
       img.onerror = () => {
         setNewProdImage(dataUrl);
@@ -377,6 +394,10 @@ export default function AdminPage() {
   const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newProdNameBn) return;
+    if (isUploadingImage) {
+      showToast('ছবি আপলোড শেষ হওয়া পর্যন্ত অনুগ্রহ করে অপেক্ষা করুন...');
+      return;
+    }
     triggerTopProgress(600);
 
     const categoryNames: Record<string, string> = {
@@ -406,6 +427,7 @@ export default function AdminPage() {
         stockCount: Number(newProdStockCount),
         sourceLocation: newProdLocation,
         image: newProdImage,
+        gallery: [newProdImage],
         shortDescBn: newProdShortDesc,
       };
 
@@ -414,15 +436,21 @@ export default function AdminPage() {
       );
       setProducts(updated);
 
+      let savedOk = false;
       try {
-        await api.products.update(editingProduct.id, updatedFields);
+        const res = await api.products.update(editingProduct.id, updatedFields);
+        savedOk = Boolean(res?.success);
       } catch (err) {
         console.error('Failed to update product in DB:', err);
       }
 
       setActiveTab('products');
       setEditingProduct(null);
-      showToast(`"${newProdNameBn}" সফলভাবে আপডেট করা হয়েছে!`);
+      if (savedOk) {
+        showToast(`"${newProdNameBn}" সফলভাবে আপডেট করা হয়েছে!`);
+      } else {
+        showToast('সতর্কতা: ডেটাবেজে পণ্যটি সেভ করতে সমস্যা হয়েছে (কনসোল চেক করুন)।');
+      }
     } else {
       // CREATE MODE
       const newSlug = newProdNameEn
@@ -458,14 +486,20 @@ export default function AdminPage() {
       const updated = [newProduct, ...products];
       setProducts(updated);
 
+      let createdOk = false;
       try {
-        await api.products.create(newProduct);
+        const res = await api.products.create(newProduct);
+        createdOk = Boolean(res?.success);
       } catch (err) {
         console.error('Failed to create product in DB:', err);
       }
 
       setActiveTab('products');
-      showToast(`নতুন পণ্য "${newProdNameBn}" সফলভাবে যুক্ত হয়েছে!`);
+      if (createdOk) {
+        showToast(`নতুন পণ্য "${newProdNameBn}" সফলভাবে যুক্ত হয়েছে!`);
+      } else {
+        showToast('সতর্কতা: ডেটাবেজে পণ্যটি সেভ করতে সমস্যা হয়েছে (কনসোল চেক করুন)।');
+      }
       setNewProdNameBn('');
       setNewProdNameEn('');
     }
@@ -1785,7 +1819,8 @@ export default function AdminPage() {
                     <div className="pt-2 space-y-2">
                       <button
                         type="submit"
-                        className="w-full h-11 bg-[#244C32] hover:bg-[#1A3824] text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+                        disabled={isUploadingImage}
+                        className="w-full h-11 bg-[#244C32] hover:bg-[#1A3824] disabled:opacity-60 text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
                       >
                         {activeTab === 'edit-product' ? (
                           <>

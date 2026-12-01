@@ -58,6 +58,34 @@ function mapSupabaseProduct(p: any): Product {
 
 export const api = {
   // ==========================================
+  // STORAGE (PRODUCT IMAGE UPLOAD)
+  // ==========================================
+  storage: {
+    uploadProductImage: async (blob: Blob, ext = 'webp'): Promise<string | null> => {
+      try {
+        const fileName = `prod-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const { error } = await supabase.storage
+          .from('product-images')
+          .upload(fileName, blob, {
+            contentType: blob.type || `image/${ext}`,
+            upsert: true,
+          });
+
+        if (error) {
+          console.warn('Supabase Storage upload fallback to inline image:', error.message);
+          return null;
+        }
+
+        const { data } = supabase.storage.from('product-images').getPublicUrl(fileName);
+        return data?.publicUrl || null;
+      } catch (err) {
+        console.warn('Supabase Storage upload error:', err);
+        return null;
+      }
+    },
+  },
+
+  // ==========================================
   // PRODUCTS (100% DATABASE DRIVEN)
   // ==========================================
   products: {
@@ -128,43 +156,59 @@ export const api = {
     create: async (product: Partial<Product>) => {
       const prodId = product.id || `prod-${Date.now()}`;
       try {
-        await supabase.from('products').upsert({
-          id: prodId,
-          slug: product.slug,
-          name_bn: product.nameBn,
-          name_en: product.nameEn,
-          category: product.category,
-          category_name_bn: product.categoryNameBn,
-          short_desc_bn: product.shortDescBn,
-          full_desc_bn: product.fullDescBn,
-          price: product.price,
-          original_price: product.originalPrice,
-          discount_percent: product.discountPercent,
-          unit: product.unit,
-          in_stock: product.inStock ?? true,
-          stock_count: product.stockCount ?? 50,
-          rating: product.rating ?? 5.0,
-          review_count: product.reviewCount ?? 1,
-          featured: product.featured ?? false,
-          is_bestseller: product.isBestseller ?? false,
-          organic_certified: product.organicCertified ?? true,
-          image: product.image,
-          gallery: product.gallery,
-          badge: product.badge,
-          source_location: product.sourceLocation,
-          nutritional_highlights: product.nutritionalHighlights,
-        });
-      } catch { }
+        const { data, error } = await supabase
+          .from('products')
+          .upsert({
+            id: prodId,
+            slug: product.slug,
+            name_bn: product.nameBn,
+            name_en: product.nameEn,
+            category: product.category,
+            category_name_bn: product.categoryNameBn,
+            short_desc_bn: product.shortDescBn,
+            full_desc_bn: product.fullDescBn,
+            price: product.price,
+            original_price: product.originalPrice,
+            discount_percent: product.discountPercent,
+            unit: product.unit,
+            in_stock: product.inStock ?? true,
+            stock_count: product.stockCount ?? 50,
+            rating: product.rating ?? 5.0,
+            review_count: product.reviewCount ?? 1,
+            featured: product.featured ?? false,
+            is_bestseller: product.isBestseller ?? false,
+            organic_certified: product.organicCertified ?? true,
+            image: product.image,
+            gallery: product.gallery,
+            badge: product.badge,
+            source_location: product.sourceLocation,
+            nutritional_highlights: product.nutritionalHighlights,
+          })
+          .select()
+          .single();
 
-      return await fetchJson<{ success: boolean; data: Product }>(`${API_BASE_URL}/products`, {
+        if (!error && data) {
+          return { success: true, data: mapSupabaseProduct(data) };
+        }
+        if (error) {
+          console.error('Supabase product create error:', error.message);
+        }
+      } catch (err) {
+        console.error('Supabase product create exception:', err);
+      }
+
+      const res = await fetchJson<{ success: boolean; data: Product }>(`${API_BASE_URL}/products`, {
         method: 'POST',
         body: JSON.stringify(product),
       });
+      return res || { success: false, data: product as Product };
     },
 
     update: async (id: string, updates: Partial<Product>) => {
       try {
-        const payload: any = {};
+        const payload: any = {
+          updated_at: new Date().toISOString(),
+        };
         if (updates.nameBn !== undefined) payload.name_bn = updates.nameBn;
         if (updates.nameEn !== undefined) payload.name_en = updates.nameEn;
         if (updates.slug !== undefined) payload.slug = updates.slug;
@@ -183,13 +227,28 @@ export const api = {
         if (updates.shortDescBn !== undefined) payload.short_desc_bn = updates.shortDescBn;
         if (updates.fullDescBn !== undefined) payload.full_desc_bn = updates.fullDescBn;
 
-        await supabase.from('products').update(payload).eq('id', id);
-      } catch { }
+        const { data, error } = await supabase
+          .from('products')
+          .update(payload)
+          .eq('id', id)
+          .select()
+          .single();
 
-      return await fetchJson<{ success: boolean; data: Product }>(`${API_BASE_URL}/products/${id}`, {
+        if (!error && data) {
+          return { success: true, data: mapSupabaseProduct(data) };
+        }
+        if (error) {
+          console.error('Supabase product update error:', error.message);
+        }
+      } catch (err) {
+        console.error('Supabase product update exception:', err);
+      }
+
+      const res = await fetchJson<{ success: boolean; data: Product }>(`${API_BASE_URL}/products/${id}`, {
         method: 'PUT',
         body: JSON.stringify(updates),
       });
+      return res || { success: false, data: updates as Product };
     },
 
     updateStock: async (id: string, stockCount: number, inStock?: boolean) => {

@@ -157,12 +157,33 @@ CREATE POLICY "Public Read Coupons" ON coupons FOR SELECT USING (true);
 CREATE POLICY "Public Insert Orders" ON orders FOR INSERT WITH CHECK (true);
 CREATE POLICY "Public Read Orders" ON orders FOR SELECT USING (true);
 CREATE POLICY "Public Update Orders" ON orders FOR UPDATE USING (true);
-CREATE POLICY "Public All Products" ON products FOR ALL USING (true);
+CREATE POLICY "Public All Products" ON products FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Public All Customers" ON customers FOR ALL USING (true);
 CREATE POLICY "Public All Messages" ON contact_messages FOR ALL USING (true);
 CREATE POLICY "Public All Subscribers" ON newsletter_subscribers FOR ALL USING (true);
 CREATE POLICY "Public All Settings" ON store_settings FOR ALL USING (true);
 CREATE POLICY "Public All Coupons" ON coupons FOR ALL USING (true);
+
+-- Create Public Storage Bucket for Product Images
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('product-images', 'product-images', true)
+ON CONFLICT (id) DO UPDATE SET public = true;
+
+DROP POLICY IF EXISTS "Public Read Product Images" ON storage.objects;
+CREATE POLICY "Public Read Product Images" ON storage.objects
+  FOR SELECT USING (bucket_id = 'product-images');
+
+DROP POLICY IF EXISTS "Public Upload Product Images" ON storage.objects;
+CREATE POLICY "Public Upload Product Images" ON storage.objects
+  FOR INSERT WITH CHECK (bucket_id = 'product-images');
+
+DROP POLICY IF EXISTS "Public Update Product Images" ON storage.objects;
+CREATE POLICY "Public Update Product Images" ON storage.objects
+  FOR UPDATE USING (bucket_id = 'product-images');
+
+DROP POLICY IF EXISTS "Public Delete Product Images" ON storage.objects;
+CREATE POLICY "Public Delete Product Images" ON storage.objects
+  FOR DELETE USING (bucket_id = 'product-images');
 
 -- =========================================================================
 -- INITIAL SEED DATA
@@ -176,7 +197,8 @@ VALUES
   ('cat-3', 'honey', 'প্রাকৃতিক মধু', 'Sundarbans Wild Honey', 'https://www.purehaat.com/_next/image?url=https%3A%2F%2Fres.cloudinary.com%2Fphunipro%2Fimage%2Fupload%2Fv1772265231%2Fsn9yq7dd9l9-1772265231077-images-Swadeshii-Honey-Modhu-Product-Sorisha-2-removebg-preview.png&w=1200&q=75', 5, 'সুন্দরবনের গভীর অরণ্য ও খলিশা ফুলের অপরিশোধিত কাঁচা এনজাইম সমৃদ্ধ মধু', '১০০% কাঁচা ও আনপ্রসেসড'),
   ('cat-4', 'gur', 'খেজুরের গুড়', 'Authentic Date Jaggery', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQRLtBXSxGFZMinsYa4GyfhGj2QssMc__87lV6plIEuv9zulQOdeDJ4qV8&s=10', 4, 'যশোরের ঐতিহ্যবাহী গাছিদের হাতে তৈরি খাঁটি নলেন গুড় ও সুস্বাদু পাটালি', 'শীতের আসল প্রাকৃতিক মিষ্টি'),
   ('cat-5', 'rice', 'সুগন্ধি ও ঢেঁকিছাঁটা চাল', 'Aromatic & Heritage Rice', 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=800&q=80', 7, 'দিনাজপুরের চিনিগুঁড়া, কাটারিভোগ ও লাল চালের পুষ্টিকর পুষ্টিগুণ', 'কেমিক্যাল ও পলিশবিহীন'),
-  ('cat-6', 'spices', 'পাহাড়ি খাঁটি মসলা', 'Pure Native Spices', 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=80', 9, 'খাগড়াছড়ির জুমের হলুদ, খাঁটি মরিচ গুঁড়া ও ঘানিভাঙা কালোজিরা তেল', 'লেড ও কৃত্রিম রঙ মুক্ত')
+  ('cat-6', 'spices', 'পাহাড়ি খাঁটি মসলা', 'Pure Native Spices', 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=80', 9, 'খাগড়াছড়ির জুমের হলুদ, খাঁটি মরিচ গুঁড়া ও ঘানিভাঙা কালোজিরা তেল', 'লেড ও কৃত্রিম রঙ মুক্ত'),
+  ('cat-7', 'pulses', 'দেশি ডাল ও বীজ শস্য', 'Organic Pulses & Seeds', 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=800&q=80', 4, 'দেশীয় খাঁটি মসুর ডাল, মুগ ডাল ও পুষ্টিকর বীজ শস্য', '১০০% রাসায়নিকমুক্ত')
 ON CONFLICT (slug) DO NOTHING;
 
 -- Insert Products
