@@ -151,6 +151,8 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authen
 
 -- Allow public read & write access (or customize as desired for authenticated roles)
 CREATE POLICY "Public Read Categories" ON categories FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public All Categories" ON categories;
+CREATE POLICY "Public All Categories" ON categories FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Public Read Products" ON products FOR SELECT USING (true);
 CREATE POLICY "Public Read Settings" ON store_settings FOR SELECT USING (true);
 CREATE POLICY "Public Read Coupons" ON coupons FOR SELECT USING (true);

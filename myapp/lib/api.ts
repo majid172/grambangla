@@ -299,6 +299,111 @@ export const api = {
       const response = await fetchJson<{ success: boolean; data: Category[] }>(`${API_BASE_URL}/categories`);
       return response?.data || [];
     },
+
+    create: async (category: Partial<Category>): Promise<{ success: boolean; data?: Category }> => {
+      const catId = category.id || `cat-${Date.now()}`;
+      try {
+        const { data, error } = await supabase
+          .from('categories')
+          .upsert({
+            id: catId,
+            slug: category.slug,
+            name_bn: category.nameBn,
+            name_en: category.nameEn || category.nameBn,
+            image: category.image || 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=800&q=80',
+            item_count: category.itemCount ?? 0,
+            description_bn: category.descriptionBn || '',
+            tagline: category.tagline || '',
+          })
+          .select()
+          .single();
+
+        if (!error && data) {
+          return {
+            success: true,
+            data: {
+              id: data.id,
+              slug: data.slug,
+              nameBn: data.name_bn,
+              nameEn: data.name_en || data.name_bn,
+              image: data.image,
+              itemCount: data.item_count || 0,
+              descriptionBn: data.description_bn || '',
+              tagline: data.tagline || '',
+            },
+          };
+        }
+        if (error) console.error('Supabase category create error:', error.message);
+      } catch (err) {
+        console.error('Supabase category create exception:', err);
+      }
+
+      const res = await fetchJson<{ success: boolean; data: Category }>(`${API_BASE_URL}/categories`, {
+        method: 'POST',
+        body: JSON.stringify(category),
+      });
+      return res || { success: false };
+    },
+
+    update: async (id: string, updates: Partial<Category>): Promise<{ success: boolean; data?: Category }> => {
+      try {
+        const payload: any = {};
+        if (updates.slug !== undefined) payload.slug = updates.slug;
+        if (updates.nameBn !== undefined) payload.name_bn = updates.nameBn;
+        if (updates.nameEn !== undefined) payload.name_en = updates.nameEn;
+        if (updates.image !== undefined) payload.image = updates.image;
+        if (updates.itemCount !== undefined) payload.item_count = updates.itemCount;
+        if (updates.descriptionBn !== undefined) payload.description_bn = updates.descriptionBn;
+        if (updates.tagline !== undefined) payload.tagline = updates.tagline;
+
+        const { data, error } = await supabase
+          .from('categories')
+          .update(payload)
+          .eq('id', id)
+          .select()
+          .single();
+
+        if (!error && data) {
+          return {
+            success: true,
+            data: {
+              id: data.id,
+              slug: data.slug,
+              nameBn: data.name_bn,
+              nameEn: data.name_en || data.name_bn,
+              image: data.image,
+              itemCount: data.item_count || 0,
+              descriptionBn: data.description_bn || '',
+              tagline: data.tagline || '',
+            },
+          };
+        }
+        if (error) console.error('Supabase category update error:', error.message);
+      } catch (err) {
+        console.error('Supabase category update exception:', err);
+      }
+
+      const res = await fetchJson<{ success: boolean; data: Category }>(`${API_BASE_URL}/categories/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(updates),
+      });
+      return res || { success: false };
+    },
+
+    delete: async (id: string): Promise<{ success: boolean }> => {
+      try {
+        const { error } = await supabase.from('categories').delete().eq('id', id);
+        if (!error) return { success: true };
+        console.error('Supabase category delete error:', error.message);
+      } catch (err) {
+        console.error('Supabase category delete exception:', err);
+      }
+
+      const res = await fetchJson<{ success: boolean }>(`${API_BASE_URL}/categories/${id}`, {
+        method: 'DELETE',
+      });
+      return res || { success: false };
+    },
   },
 
   // ==========================================

@@ -6,7 +6,8 @@ import { useRouter, usePathname } from 'next/navigation';
 import {
   Product,
   OrderDetails,
-  CartItem
+  CartItem,
+  Category
 } from '@/types';
 import {
   AdminCustomer,
@@ -66,27 +67,44 @@ export default function AdminPage() {
   const router = useRouter();
   const pathname = usePathname() || '/admin';
 
-  type AdminTab = 'overview' | 'orders' | 'products' | 'customers' | 'coupons' | 'settings' | 'add-product' | 'edit-product';
+  type AdminTab =
+    | 'overview'
+    | 'orders'
+    | 'products'
+    | 'categories'
+    | 'customers'
+    | 'coupons'
+    | 'settings'
+    | 'add-product'
+    | 'edit-product'
+    | 'add-category'
+    | 'edit-category';
 
   const activeTab: AdminTab = useMemo(() => {
     const clean = pathname.replace(/\/+$/, '');
     if (clean === '/admin/orders') return 'orders';
-    if (clean === '/admin/products' || clean === '/admin/product' || clean === '/admin/category' || clean === '/admin/categories') return 'products';
+    if (clean === '/admin/products' || clean === '/admin/product') return 'products';
     if (clean === '/admin/products/add' || clean === '/admin/product/add') return 'add-product';
     if (clean.startsWith('/admin/products/edit/') || clean.startsWith('/admin/product/edit/')) return 'edit-product';
+    if (clean === '/admin/categories' || clean === '/admin/category') return 'categories';
+    if (clean === '/admin/categories/add' || clean === '/admin/category/add') return 'add-category';
+    if (clean.startsWith('/admin/categories/edit/') || clean.startsWith('/admin/category/edit/')) return 'edit-category';
     if (clean === '/admin/customers') return 'customers';
     if (clean === '/admin/coupons') return 'coupons';
     if (clean === '/admin/settings') return 'settings';
     return 'overview';
   }, [pathname]);
 
-  const setActiveTab = (tab: AdminTab, productId?: string) => {
+  const setActiveTab = (tab: AdminTab, itemId?: string) => {
     const routes: Record<AdminTab, string> = {
       overview: '/admin',
       orders: '/admin/orders',
       products: '/admin/products',
       'add-product': '/admin/products/add',
-      'edit-product': productId ? `/admin/products/edit/${productId}` : '/admin/products',
+      'edit-product': itemId ? `/admin/products/edit/${itemId}` : '/admin/products',
+      categories: '/admin/categories',
+      'add-category': '/admin/categories/add',
+      'edit-category': itemId ? `/admin/categories/edit/${itemId}` : '/admin/categories',
       customers: '/admin/customers',
       coupons: '/admin/coupons',
       settings: '/admin/settings',
@@ -99,6 +117,7 @@ export default function AdminPage() {
   // Data States (Loaded 100% dynamically from Database)
   const [orders, setOrders] = useState<OrderDetails[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [customers, setCustomers] = useState<AdminCustomer[]>([]);
   const [coupons, setCoupons] = useState<AdminCoupon[]>([]);
   const [settings, setSettings] = useState<StoreSettings>({
@@ -127,11 +146,22 @@ export default function AdminPage() {
   const [productSearchQuery, setProductSearchQuery] = useState('');
   const [productCategoryFilter, setProductCategoryFilter] = useState<string>('all');
 
+  // Category Filters & Form State (Add / Edit)
+  const [categorySearchQuery, setCategorySearchQuery] = useState('');
+  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+  const [newCatNameBn, setNewCatNameBn] = useState('');
+  const [newCatNameEn, setNewCatNameEn] = useState('');
+  const [newCatSlug, setNewCatSlug] = useState('');
+  const [newCatTagline, setNewCatTagline] = useState('');
+  const [newCatDescBn, setNewCatDescBn] = useState('');
+  const [newCatImage, setNewCatImage] = useState('https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=800&q=80');
+  const [isUploadingCatImage, setIsUploadingCatImage] = useState(false);
+
   // Product Form State (Add / Edit)
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [newProdNameBn, setNewProdNameBn] = useState('');
   const [newProdNameEn, setNewProdNameEn] = useState('');
-  const [newProdCategory, setNewProdCategory] = useState<'mustard-oil' | 'ghee' | 'honey' | 'rice' | 'pulses' | 'spices' | 'gur'>('mustard-oil');
+  const [newProdCategory, setNewProdCategory] = useState<string>('mustard-oil');
   const [newProdPrice, setNewProdPrice] = useState<number>(350);
   const [newProdOriginalPrice, setNewProdOriginalPrice] = useState<number>(400);
   const [newProdUnit, setNewProdUnit] = useState('১ লিটার');
@@ -190,7 +220,30 @@ export default function AdminPage() {
     api.customers.getAll().then((dbCustomers) => {
       setCustomers(dbCustomers || []);
     });
+
+    // 6. Categories strictly from DB
+    api.categories.getAll().then((dbCategories) => {
+      setCategories(dbCategories || []);
+    });
   }, []);
+
+  // Sync editingCategory when navigating directly to /admin/categories/edit/[id]
+  useEffect(() => {
+    const match = pathname.match(/^\/admin\/categor(?:y|ies)\/edit\/(.+)$/);
+    if (match && categories.length > 0) {
+      const targetId = decodeURIComponent(match[1]);
+      const found = categories.find((c) => c.id === targetId || c.slug === targetId);
+      if (found && editingCategory?.id !== found.id) {
+        setEditingCategory(found);
+        setNewCatNameBn(found.nameBn);
+        setNewCatNameEn(found.nameEn || '');
+        setNewCatSlug(found.slug);
+        setNewCatTagline(found.tagline || '');
+        setNewCatDescBn(found.descriptionBn || '');
+        setNewCatImage(found.image || '');
+      }
+    }
+  }, [pathname, categories, editingCategory?.id]);
 
   // Sync editingProduct when navigating directly to /admin/products/edit/[id]
   useEffect(() => {
@@ -409,6 +462,9 @@ export default function AdminPage() {
       'spices': 'খাঁটি মসলা',
       'pulses': 'ডাল ও শস্য'
     };
+    categories.forEach((c) => {
+      categoryNames[c.slug] = c.nameBn;
+    });
 
     if (editingProduct) {
       // EDIT MODE
@@ -545,6 +601,188 @@ export default function AdminPage() {
 
     if (target) {
       api.products.updateStock(productId, newCount).catch(() => { });
+    }
+  };
+
+  // --- CATEGORY CRUD HANDLERS ---
+  const handleStartAddCategory = () => {
+    setEditingCategory(null);
+    setNewCatNameBn('');
+    setNewCatNameEn('');
+    setNewCatSlug('');
+    setNewCatTagline('শতভাগ খাঁটি ও প্রাকৃতিক');
+    setNewCatDescBn('');
+    setNewCatImage('https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=800&q=80');
+    setActiveTab('add-category');
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleStartEditCategory = (cat: Category) => {
+    setEditingCategory(cat);
+    setNewCatNameBn(cat.nameBn);
+    setNewCatNameEn(cat.nameEn || '');
+    setNewCatSlug(cat.slug);
+    setNewCatTagline(cat.tagline || '');
+    setNewCatDescBn(cat.descriptionBn || '');
+    setNewCatImage(cat.image || '');
+    setActiveTab('edit-category', cat.id);
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCategoryImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showToast('অনুগ্রহ করে একটি ছবি ফাইল (JPG, PNG, WebP) নির্বাচন করুন!');
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      showToast('ছবির সাইজ সর্বোচ্চ 8MB হতে পারে!');
+      return;
+    }
+    setIsUploadingCatImage(true);
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const dataUrl = event.target?.result as string;
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_SIZE = 900;
+        let width = img.width;
+        let height = img.height;
+        if (width > height && width > MAX_SIZE) {
+          height = Math.round((height * MAX_SIZE) / width);
+          width = MAX_SIZE;
+        } else if (height >= width && height > MAX_SIZE) {
+          width = Math.round((width * MAX_SIZE) / height);
+          height = MAX_SIZE;
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressedDataUrl = canvas.toDataURL('image/webp', 0.8);
+          canvas.toBlob(
+            async (blob) => {
+              if (blob) {
+                const publicUrl = await api.storage.uploadProductImage(blob, 'webp');
+                if (publicUrl) {
+                  setNewCatImage(publicUrl);
+                  setIsUploadingCatImage(false);
+                  showToast('ক্যাটাগরি ছবি ক্লাউড স্টোরেজে আপলোড হয়েছে!');
+                  return;
+                }
+              }
+              setNewCatImage(compressedDataUrl);
+              setIsUploadingCatImage(false);
+              showToast('ক্যাটাগরি ছবি আপলোড হয়েছে!');
+            },
+            'image/webp',
+            0.82
+          );
+        } else {
+          setNewCatImage(dataUrl);
+          setIsUploadingCatImage(false);
+        }
+      };
+      img.onerror = () => {
+        setNewCatImage(dataUrl);
+        setIsUploadingCatImage(false);
+      };
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSaveCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newCatNameBn) return;
+    if (isUploadingCatImage) {
+      showToast('ছবি আপলোড শেষ হওয়া পর্যন্ত অনুগ্রহ করে অপেক্ষা করুন...');
+      return;
+    }
+    triggerTopProgress(600);
+
+    const generatedSlug =
+      newCatSlug.trim() ||
+      (newCatNameEn
+        ? newCatNameEn.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+        : `category-${Date.now()}`);
+
+    if (editingCategory) {
+      const updates: Partial<Category> = {
+        nameBn: newCatNameBn,
+        nameEn: newCatNameEn || newCatNameBn,
+        slug: generatedSlug,
+        tagline: newCatTagline,
+        descriptionBn: newCatDescBn,
+        image: newCatImage,
+      };
+      setCategories((prev) =>
+        prev.map((c) => (c.id === editingCategory.id ? { ...c, ...updates } : c))
+      );
+
+      let savedOk = false;
+      try {
+        const res = await api.categories.update(editingCategory.id, updates);
+        savedOk = Boolean(res?.success);
+      } catch (err) {
+        console.error('Failed to update category:', err);
+      }
+
+      setActiveTab('categories');
+      setEditingCategory(null);
+      showToast(
+        savedOk
+          ? `ক্যাটাগরি "${newCatNameBn}" সফলভাবে আপডেট হয়েছে!`
+          : 'সতর্কতা: ডেটাবেজে ক্যাটাগরি আপডেট করতে সমস্যা হয়েছে।'
+      );
+    } else {
+      const newCategory: Category = {
+        id: `cat-${Date.now()}`,
+        slug: generatedSlug,
+        nameBn: newCatNameBn,
+        nameEn: newCatNameEn || newCatNameBn,
+        tagline: newCatTagline || 'শতভাগ খাঁটি ও প্রাকৃতিক',
+        descriptionBn: newCatDescBn || `${newCatNameBn} ক্যাটাগরির বিশুদ্ধ ও নিরাপদ পণ্যসমূহ।`,
+        image: newCatImage || 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=800&q=80',
+        itemCount: 0,
+      };
+      setCategories((prev) => [newCategory, ...prev]);
+
+      let createdOk = false;
+      try {
+        const res = await api.categories.create(newCategory);
+        createdOk = Boolean(res?.success);
+      } catch (err) {
+        console.error('Failed to create category:', err);
+      }
+
+      setActiveTab('categories');
+      showToast(
+        createdOk
+          ? `নতুন ক্যাটাগরি "${newCatNameBn}" সফলভাবে যুক্ত হয়েছে!`
+          : 'সতর্কতা: ডেটাবেজে ক্যাটাগরি সেভ করতে সমস্যা হয়েছে।'
+      );
+    }
+  };
+
+  const handleDeleteCategory = async (cat: Category) => {
+    const linkedProducts = products.filter((p) => p.category === cat.slug).length;
+    const warnText =
+      linkedProducts > 0
+        ? `"${cat.nameBn}" ক্যাটাগরিতে ${linkedProducts}টি পণ্য রয়েছে। এটি মুছলে সংশ্লিষ্ট পণ্যগুলোও প্রভাবিত হতে পারে। আপনি কি নিশ্চিত?`
+        : `আপনি কি "${cat.nameBn}" ক্যাটাগরিটি মুছে ফেলতে চান?`;
+    if (!confirm(warnText)) return;
+
+    triggerTopProgress(450);
+    setCategories((prev) => prev.filter((c) => c.id !== cat.id));
+    const res = await api.categories.delete(cat.id);
+    if (res?.success) {
+      showToast(`ক্যাটাগরি "${cat.nameBn}" মুছে ফেলা হয়েছে!`);
+    } else {
+      showToast('সতর্কতা: ডেটাবেজ থেকে ক্যাটাগরি মুছতে সমস্যা হয়েছে।');
     }
   };
 
@@ -792,6 +1030,20 @@ export default function AdminPage() {
             </button>
 
             <button
+              onClick={() => { setActiveTab('categories'); setIsSidebarOpen(false); }}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${(activeTab === 'categories' || activeTab === 'add-category' || activeTab === 'edit-category')
+                ? 'bg-white/15 text-white shadow-xs'
+                : 'text-gray-300 hover:bg-white/10 hover:text-white'
+                }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <Layers className="w-4 h-4 text-[#E5B83F]" />
+                <span>ক্যাটাগরি</span>
+              </div>
+              <span className="text-[10px] text-gray-300 font-semibold">{categories.length}টি</span>
+            </button>
+
+            <button
               onClick={() => { setActiveTab('customers'); setIsSidebarOpen(false); }}
               className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${activeTab === 'customers'
                 ? 'bg-white/15 text-white shadow-xs'
@@ -891,6 +1143,9 @@ export default function AdminPage() {
                 {activeTab === 'products' && 'পণ্য ক্যাটালগ ও ইনভেন্টরি'}
                 {activeTab === 'add-product' && 'নতুন পণ্য যোগ'}
                 {activeTab === 'edit-product' && 'পণ্য তথ্য সম্পাদনা'}
+                {activeTab === 'categories' && 'ক্যাটাগরি ব্যবস্থাপনা'}
+                {activeTab === 'add-category' && 'নতুন ক্যাটাগরি যোগ'}
+                {activeTab === 'edit-category' && 'ক্যাটাগরি সম্পাদনা'}
                 {activeTab === 'customers' && 'গ্রাহক তথ্য ও হটলাইন লিডস'}
                 {activeTab === 'coupons' && 'কুপন কোড ও প্রমোশনাল ছাড়'}
                 {activeTab === 'settings' && 'স্টোর ও হটলাইন সেটিংস'}
@@ -913,6 +1168,16 @@ export default function AdminPage() {
               >
                 <Plus className="w-3.5 h-3.5 text-[#E5B83F]" />
                 <span>নতুন পণ্য</span>
+              </button>
+            )}
+
+            {activeTab === 'categories' && (
+              <button
+                onClick={handleStartAddCategory}
+                className="h-9 px-3 bg-[#244C32] hover:bg-[#1A3824] text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-2xs cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5 text-[#E5B83F]" />
+                <span>নতুন ক্যাটাগরি</span>
               </button>
             )}
 
@@ -1361,12 +1626,23 @@ export default function AdminPage() {
                     className="text-xs bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 font-semibold text-gray-700 focus:outline-none"
                   >
                     <option value="all">সকল ক্যাটাগরি</option>
-                    <option value="mustard-oil">সরিষার তেল</option>
-                    <option value="ghee">গাওয়া ঘি</option>
-                    <option value="honey">প্রাকৃতিক মধু</option>
-                    <option value="gur">খেজুরের গুড়</option>
-                    <option value="rice">চাল</option>
-                    <option value="spices">মসলা</option>
+                    {categories.length > 0 ? (
+                      categories.map((cat) => (
+                        <option key={cat.id} value={cat.slug}>
+                          {cat.nameBn}
+                        </option>
+                      ))
+                    ) : (
+                      <>
+                        <option value="mustard-oil">সরিষার তেল</option>
+                        <option value="ghee">গাওয়া ঘি</option>
+                        <option value="honey">প্রাকৃতিক মধু</option>
+                        <option value="gur">খেজুরের গুড়</option>
+                        <option value="rice">চাল</option>
+                        <option value="spices">মসলা</option>
+                        <option value="pulses">ডাল ও শস্য</option>
+                      </>
+                    )}
                   </select>
 
                   <button
@@ -1754,16 +2030,26 @@ export default function AdminPage() {
                       <label className="block text-xs font-bold text-gray-700 mb-1.5">ক্যাটাগরি নির্বাচন</label>
                       <select
                         value={newProdCategory}
-                        onChange={(e) => setNewProdCategory(e.target.value as any)}
+                        onChange={(e) => setNewProdCategory(e.target.value)}
                         className="w-full text-xs sm:text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-3.5 py-2.5 font-bold text-gray-800 focus:outline-none focus:border-[#244C32]"
                       >
-                        <option value="mustard-oil">সরিষার তেল (Mustard Oil)</option>
-                        <option value="ghee">গাওয়া ঘি (Ghee)</option>
-                        <option value="honey">প্রাকৃতিক মধু (Honey)</option>
-                        <option value="gur">খেজুরের গুড় (Gur)</option>
-                        <option value="rice">দেশি চাল (Rice)</option>
-                        <option value="spices">খাঁটি মসলা (Spices)</option>
-                        <option value="pulses">ডাল ও শস্য (Pulses)</option>
+                        {categories.length > 0 ? (
+                          categories.map((cat) => (
+                            <option key={cat.id} value={cat.slug}>
+                              {cat.nameBn} {cat.nameEn ? `(${cat.nameEn})` : ''}
+                            </option>
+                          ))
+                        ) : (
+                          <>
+                            <option value="mustard-oil">সরিষার তেল (Mustard Oil)</option>
+                            <option value="ghee">গাওয়া ঘি (Ghee)</option>
+                            <option value="honey">প্রাকৃতিক মধু (Honey)</option>
+                            <option value="gur">খেজুরের গুড় (Gur)</option>
+                            <option value="rice">দেশি চাল (Rice)</option>
+                            <option value="spices">খাঁটি মসলা (Spices)</option>
+                            <option value="pulses">ডাল ও শস্য (Pulses)</option>
+                          </>
+                        )}
                       </select>
                     </div>
 
@@ -1849,6 +2135,293 @@ export default function AdminPage() {
 
               </form>
 
+            </div>
+          )}
+
+          {/* TAB: CATEGORIES MANAGEMENT */}
+          {activeTab === 'categories' && (
+            <div className="space-y-4 animate-fadeIn">
+              {/* Search & Add Header */}
+              <div className="bg-white p-4 rounded-2xl border border-gray-200/80 shadow-xs flex flex-col sm:flex-row gap-3 items-center justify-between">
+                <div className="relative w-full sm:w-80">
+                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <input
+                    type="text"
+                    value={categorySearchQuery}
+                    onChange={(e) => setCategorySearchQuery(e.target.value)}
+                    placeholder="ক্যাটাগরির নাম বা স্লাগ দিয়ে খুঁজুন..."
+                    className="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-[#244C32]"
+                  />
+                </div>
+
+                <button
+                  onClick={handleStartAddCategory}
+                  className="h-9 px-4 bg-[#244C32] hover:bg-[#1A3824] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 shadow-2xs cursor-pointer"
+                >
+                  <Plus className="w-4 h-4 text-[#E5B83F]" />
+                  <span>নতুন ক্যাটাগরি যোগ</span>
+                </button>
+              </div>
+
+              {/* Categories Table */}
+              <div className="bg-white rounded-2xl border border-gray-200/80 shadow-xs overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="bg-gray-50 text-gray-600 border-b border-gray-200 font-bold">
+                        <th className="py-3.5 px-4">ক্যাটাগরি</th>
+                        <th className="py-3.5 px-4">স্লাগ (Slug)</th>
+                        <th className="py-3.5 px-4">ট্যাগলাইন</th>
+                        <th className="py-3.5 px-4 text-center">পণ্য সংখ্যা</th>
+                        <th className="py-3.5 px-4 text-right">অ্যাকশন</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {categories
+                        .filter((c) => {
+                          const q = categorySearchQuery.toLowerCase().trim();
+                          return (
+                            !q ||
+                            c.nameBn.toLowerCase().includes(q) ||
+                            (c.nameEn || '').toLowerCase().includes(q) ||
+                            c.slug.toLowerCase().includes(q)
+                          );
+                        })
+                        .map((cat) => {
+                          const liveCount = products.filter((p) => p.category === cat.slug).length;
+                          return (
+                            <tr key={cat.id} className="hover:bg-gray-50/70 transition-colors">
+                              <td className="py-3 px-4">
+                                <div className="flex items-center gap-3">
+                                  <img
+                                    src={cat.image || 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=200&q=80'}
+                                    alt={cat.nameBn}
+                                    className="w-11 h-11 rounded-xl object-cover border border-gray-200 shrink-0"
+                                  />
+                                  <div>
+                                    <div className="font-bold text-gray-900">{cat.nameBn}</div>
+                                    <div className="text-[11px] text-gray-500">{cat.nameEn}</div>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="py-3 px-4 font-mono text-[11px] text-[#244C32] font-semibold">
+                                {cat.slug}
+                              </td>
+                              <td className="py-3 px-4 text-gray-600 max-w-xs truncate">
+                                {cat.tagline || '—'}
+                              </td>
+                              <td className="py-3 px-4 text-center">
+                                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                  {liveCount} টি
+                                </span>
+                              </td>
+                              <td className="py-3 px-4 text-right">
+                                <div className="flex items-center justify-end gap-1.5">
+                                  <button
+                                    onClick={() => handleStartEditCategory(cat)}
+                                    title="সম্পাদনা করুন"
+                                    className="p-1.5 rounded-lg border border-gray-200 hover:border-[#244C32] text-gray-500 hover:text-[#244C32] hover:bg-emerald-50 transition-colors cursor-pointer"
+                                  >
+                                    <Edit3 className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button
+                                    onClick={() => handleDeleteCategory(cat)}
+                                    title="মুছে ফেলুন"
+                                    className="p-1.5 rounded-lg border border-gray-200 hover:border-rose-400 text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      {categories.length === 0 && (
+                        <tr>
+                          <td colSpan={5} className="py-10 text-center text-gray-500">
+                            কোনো ক্যাটাগরি পাওয়া যায়নি। নতুন ক্যাটাগরি যোগ করুন।
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* DEDICATED PAGE: ADD / EDIT CATEGORY */}
+          {(activeTab === 'add-category' || activeTab === 'edit-category') && (
+            <div className="space-y-6 animate-fadeIn pb-12">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-gray-200/80 shadow-xs">
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2 text-xs text-gray-500">
+                    <button
+                      type="button"
+                      onClick={() => { setActiveTab('categories'); setEditingCategory(null); }}
+                      className="hover:text-[#244C32] font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      <span>ক্যাটাগরি তালিকা</span>
+                    </button>
+                    <span>/</span>
+                    <span className="text-[#244C32] font-bold">
+                      {activeTab === 'edit-category' ? 'ক্যাটাগরি সম্পাদনা' : 'নতুন ক্যাটাগরি যোগ'}
+                    </span>
+                  </div>
+
+                  <h3 className="text-xl font-black text-[#244C32] flex items-center gap-2">
+                    <Layers className="w-5 h-5 text-[#E5B83F]" />
+                    <span>
+                      {activeTab === 'edit-category'
+                        ? `ক্যাটাগরি সম্পাদনা: "${editingCategory?.nameBn}"`
+                        : 'নতুন ক্যাটাগরি যুক্ত করুন'}
+                    </span>
+                  </h3>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => { setActiveTab('categories'); setEditingCategory(null); }}
+                    className="px-4 py-2 border border-gray-300 hover:bg-gray-100 text-gray-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                  >
+                    বাতিল (Cancel)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const form = document.getElementById('admin-category-form') as HTMLFormElement | null;
+                      if (form) form.requestSubmit();
+                    }}
+                    className="px-5 py-2 bg-[#244C32] hover:bg-[#1A3824] text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Save className="w-4 h-4 text-[#E5B83F]" />
+                    <span>{activeTab === 'edit-category' ? 'সংরক্ষণ করুন' : 'ক্যাটাগরি যোগ করুন'}</span>
+                  </button>
+                </div>
+              </div>
+
+              <form id="admin-category-form" onSubmit={handleSaveCategory} className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div className="lg:col-span-8 space-y-6">
+                  <div className="bg-white p-6 rounded-2xl border border-gray-200/80 shadow-xs space-y-4">
+                    <h4 className="font-extrabold text-sm text-[#244C32] border-b border-gray-100 pb-2.5">
+                      ক্যাটাগরির তথ্য
+                    </h4>
+
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                        ক্যাটাগরির নাম (বাংলা) <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={newCatNameBn}
+                        onChange={(e) => setNewCatNameBn(e.target.value)}
+                        placeholder="যেমন: অর্গানিক মসলা"
+                        className="w-full text-xs sm:text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#244C32]"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">নাম (English)</label>
+                        <input
+                          type="text"
+                          value={newCatNameEn}
+                          onChange={(e) => setNewCatNameEn(e.target.value)}
+                          placeholder="e.g. Pure Native Spices"
+                          className="w-full text-xs sm:text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#244C32]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">URL Slug</label>
+                        <input
+                          type="text"
+                          value={newCatSlug}
+                          onChange={(e) => setNewCatSlug(e.target.value)}
+                          placeholder="e.g. spices (ফাঁকা রাখলে অটো তৈরি হবে)"
+                          className="w-full text-xs sm:text-sm font-mono bg-gray-50/70 border border-gray-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#244C32]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 mb-1.5">ট্যাগলাইন (Tagline)</label>
+                      <input
+                        type="text"
+                        value={newCatTagline}
+                        onChange={(e) => setNewCatTagline(e.target.value)}
+                        placeholder="যেমন: শতভাগ খাঁটি ও প্রাকৃতিক"
+                        className="w-full text-xs sm:text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#244C32]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 mb-1.5">সংক্ষিপ্ত বিবরণ</label>
+                      <textarea
+                        rows={3}
+                        value={newCatDescBn}
+                        onChange={(e) => setNewCatDescBn(e.target.value)}
+                        placeholder="এই ক্যাটাগরির পণ্যসমূহ সম্পর্কে লিখুন..."
+                        className="w-full text-xs sm:text-sm bg-gray-50/70 border border-gray-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#244C32]"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-4 space-y-6">
+                  <div className="bg-white p-6 rounded-2xl border border-gray-200/80 shadow-xs space-y-4">
+                    <h4 className="font-extrabold text-sm text-[#244C32] border-b border-gray-100 pb-2.5">
+                      ক্যাটাগরির ছবি
+                    </h4>
+
+                    <label className="flex flex-col items-center justify-center gap-2 w-full h-28 px-4 border-2 border-dashed border-[#244C32]/30 hover:border-[#244C32] bg-emerald-50/20 hover:bg-emerald-50/50 rounded-2xl cursor-pointer text-xs font-bold text-[#244C32] transition-colors">
+                      <Upload className="w-5 h-5 text-[#244C32]" />
+                      <span>{isUploadingCatImage ? 'আপলোড হচ্ছে...' : 'ডিভাইস থেকে ছবি আপলোড করুন'}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleCategoryImageUpload}
+                        className="hidden"
+                      />
+                    </label>
+
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 mb-1.5">অথবা ছবির URL</label>
+                      <input
+                        type="url"
+                        value={newCatImage}
+                        onChange={(e) => setNewCatImage(e.target.value)}
+                        placeholder="https://..."
+                        className="w-full text-xs bg-gray-50/70 border border-gray-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#244C32]"
+                      />
+                    </div>
+
+                    {newCatImage && (
+                      <div className="flex items-center gap-3 bg-gray-50 p-2.5 rounded-xl border border-gray-200">
+                        <img
+                          src={newCatImage}
+                          alt="Category Preview"
+                          className="w-14 h-14 rounded-lg object-cover border border-gray-200 shrink-0"
+                        />
+                        <div className="min-w-0 flex-1 text-[11px] text-gray-500 truncate">
+                          {newCatImage.startsWith('data:') ? 'আপলোডকৃত ছবি' : newCatImage}
+                        </div>
+                      </div>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={isUploadingCatImage}
+                      className="w-full h-11 bg-[#244C32] hover:bg-[#1A3824] disabled:opacity-60 text-white rounded-xl text-xs font-bold shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <Save className="w-4 h-4 text-[#E5B83F]" />
+                      <span>{activeTab === 'edit-category' ? 'পরিবর্তন সংরক্ষণ করুন' : 'ক্যাটাগরি সেভ করুন'}</span>
+                    </button>
+                  </div>
+                </div>
+              </form>
             </div>
           )}
 

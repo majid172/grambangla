@@ -3,7 +3,7 @@ export interface Product {
   slug: string;
   nameBn: string;
   nameEn: string;
-  category: 'mustard-oil' | 'ghee' | 'honey' | 'rice' | 'pulses' | 'spices' | 'gur';
+  category: string;
   categoryNameBn: string;
   shortDescBn: string;
   fullDescBn: string;

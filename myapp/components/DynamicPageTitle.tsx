@@ -23,12 +23,18 @@ export default function DynamicPageTitle() {
       document.title = `যোগাযোগ ও সাপোর্ট | ${siteName}`;
     } else if (pathname === '/admin/orders') {
       document.title = `অর্ডারসমূহ | অ্যাডমিন পোর্টাল | ${siteName}`;
-    } else if (pathname === '/admin/products' || pathname === '/admin/product' || pathname === '/admin/category') {
+    } else if (pathname === '/admin/products' || pathname === '/admin/product') {
       document.title = `পণ্য ক্যাটালগ | অ্যাডমিন পোর্টাল | ${siteName}`;
     } else if (pathname.startsWith('/admin/products/add')) {
       document.title = `নতুন পণ্য যোগ | অ্যাডমিন পোর্টাল | ${siteName}`;
     } else if (pathname.startsWith('/admin/products/edit')) {
       document.title = `পণ্য সম্পাদনা | অ্যাডমিন পোর্টাল | ${siteName}`;
+    } else if (pathname === '/admin/categories' || pathname === '/admin/category') {
+      document.title = `ক্যাটাগরি তালিকা | অ্যাডমিন পোর্টাল | ${siteName}`;
+    } else if (pathname.startsWith('/admin/categories/add') || pathname.startsWith('/admin/category/add')) {
+      document.title = `নতুন ক্যাটাগরি যোগ | অ্যাডমিন পোর্টাল | ${siteName}`;
+    } else if (pathname.startsWith('/admin/categories/edit') || pathname.startsWith('/admin/category/edit')) {
+      document.title = `ক্যাটাগরি সম্পাদনা | অ্যাডমিন পোর্টাল | ${siteName}`;
     } else if (pathname === '/admin/customers') {
       document.title = `গ্রাহক ও লিডস | অ্যাডমিন পোর্টাল | ${siteName}`;
     } else if (pathname === '/admin/coupons') {

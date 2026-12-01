@@ -238,6 +238,49 @@ class SupabaseDatabase {
       if (error || !data) return null;
       return mapCategory(data);
     },
+
+    create: async (category: Partial<Category>): Promise<Category | null> => {
+      const newId = category.id || `cat-${Date.now()}`;
+      const { data, error } = await supabase
+        .from('categories')
+        .upsert({
+          id: newId,
+          slug: category.slug,
+          name_bn: category.nameBn,
+          name_en: category.nameEn || category.nameBn,
+          image: category.image || 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=800&q=80',
+          item_count: category.itemCount ?? 0,
+          description_bn: category.descriptionBn || '',
+          tagline: category.tagline || '',
+        })
+        .select()
+        .single();
+      if (error || !data) {
+        console.error('Error creating category in DB:', error?.message);
+        return null;
+      }
+      return mapCategory(data);
+    },
+
+    update: async (id: string, updates: Partial<Category>): Promise<Category | null> => {
+      const payload: any = {};
+      if (updates.slug !== undefined) payload.slug = updates.slug;
+      if (updates.nameBn !== undefined) payload.name_bn = updates.nameBn;
+      if (updates.nameEn !== undefined) payload.name_en = updates.nameEn;
+      if (updates.image !== undefined) payload.image = updates.image;
+      if (updates.itemCount !== undefined) payload.item_count = updates.itemCount;
+      if (updates.descriptionBn !== undefined) payload.description_bn = updates.descriptionBn;
+      if (updates.tagline !== undefined) payload.tagline = updates.tagline;
+
+      const { data, error } = await supabase.from('categories').update(payload).eq('id', id).select().single();
+      if (error || !data) return null;
+      return mapCategory(data);
+    },
+
+    delete: async (id: string): Promise<boolean> => {
+      const { error } = await supabase.from('categories').delete().eq('id', id);
+      return !error;
+    },
   };
 
   // --- ORDERS ---
