@@ -631,6 +631,7 @@ export default function AdminPage() {
 
   const handleCategoryImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     if (!file.type.startsWith('image/')) {
       showToast('অনুগ্রহ করে একটি ছবি ফাইল (JPG, PNG, WebP) নির্বাচন করুন!');
@@ -642,6 +643,10 @@ export default function AdminPage() {
     }
     setIsUploadingCatImage(true);
     const reader = new FileReader();
+    reader.onerror = () => {
+      setIsUploadingCatImage(false);
+      showToast('ছবি পড়তে ত্রুটি হয়েছে!');
+    };
     reader.onload = (event) => {
       const dataUrl = event.target?.result as string;
       const img = new Image();
@@ -2390,7 +2395,7 @@ export default function AdminPage() {
                     <div>
                       <label className="block text-xs font-bold text-gray-700 mb-1.5">অথবা ছবির URL</label>
                       <input
-                        type="url"
+                        type="text"
                         value={newCatImage}
                         onChange={(e) => setNewCatImage(e.target.value)}
                         placeholder="https://..."
