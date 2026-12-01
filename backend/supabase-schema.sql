@@ -1,5 +1,5 @@
 -- =========================================================================
--- GramBangla (গ্রামবাংলা) Organic Food E-commerce — Supabase PostgreSQL Schema
+-- Broccoli Organic Food E-commerce — Supabase PostgreSQL Schema
 -- =========================================================================
 -- How to run:
 -- 1. Go to your Supabase Dashboard: https://supabase.com/dashboard
@@ -192,7 +192,7 @@ ON CONFLICT (slug) DO NOTHING;
 -- Insert Coupons
 INSERT INTO coupons (id, code, discount_percent, min_order_amount, usage_count, is_active, expiry_date)
 VALUES
-  ('cpn-1', 'GRAMBANGLA10', 10, 1000, 42, true, '৩১ ডিসেম্বর, ২০২৬'),
+  ('cpn-1', 'BROCCOLI10', 10, 1000, 42, true, '৩১ ডিসেম্বর, ২০২৬'),
   ('cpn-2', 'DESHI15', 15, 2500, 18, true, '১৫ জানুয়ারি, ২০২৭'),
   ('cpn-3', 'WELCOME5', 5, 500, 89, true, 'অব্যাহত (Ongoing)')
 ON CONFLICT (code) DO NOTHING;
@@ -200,7 +200,7 @@ ON CONFLICT (code) DO NOTHING;
 -- Insert Default Settings
 INSERT INTO store_settings (id, store_name, hotline, whatsapp, email, address, delivery_dhaka, delivery_outside, free_shipping_threshold, meta_pixel_id, is_store_open, announcement_text)
 VALUES
-  (1, 'গ্রামবাংলা (GramBangla)', '01700-123456', '01700-123456', 'support@grambangla.com', 'হাউজ #৪২, রোড #১১, ধানমন্ডি, ঢাকা - ১২০৯', 70, 130, 2000, '', true, 'শীতের সেরা অফার: খেজুরের খাঁটি নলেন গুড় ও সিরাজগঞ্জের সরিষার তেলে আকর্ষণীয় ছাড়!')
+  (1, 'Broccoli', '01700-123456', '01700-123456', 'support@broccoli.com', 'হাউজ #৪২, রোড #১১, ধানমন্ডি, ঢাকা - ১২০৯', 70, 130, 2000, '', true, 'শীতের সেরা অফার: খেজুরের খাঁটি নলেন গুড় ও সিরাজগঞ্জের সরিষার তেলে আকর্ষণীয় ছাড়!')
 ON CONFLICT (id) DO UPDATE SET
   hotline = EXCLUDED.hotline,
   whatsapp = EXCLUDED.whatsapp;

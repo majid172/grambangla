@@ -78,13 +78,13 @@ function ProductDetailContent({ product, relatedProducts }: ProductDetailClientP
 
   useEffect(() => {
     if (typeof document !== 'undefined' && product?.nameBn) {
-      const siteName = settings.storeName?.trim() || 'গ্রামবাংলা';
+      const siteName = settings.storeName?.trim() || 'Broccoli';
       document.title = `${product.nameBn} - ${siteName} | খাঁটি খাবার`;
     }
   }, [product?.nameBn, settings.storeName]);
 
   const handleWhatsAppOrder = () => {
-    const siteName = settings.storeName?.trim() || 'গ্রামবাংলা';
+    const siteName = settings.storeName?.trim() || 'Broccoli';
     const text = encodeURIComponent(
       `হ্যালো ${siteName}, আমি "${product.nameBn}" (${product.unit}) ${quantity}টি অর্ডার করতে চাই। মূল্য: ৳${product.price * quantity}।`
     );

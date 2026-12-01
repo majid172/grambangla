@@ -6,7 +6,7 @@ export const config = {
   nodeEnv: process.env.NODE_ENV || 'development',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:3000',
   admin: {
-    email: process.env.ADMIN_EMAIL || 'admin@grambangla.com',
+    email: process.env.ADMIN_EMAIL || 'admin@broccoli.com',
     password: process.env.ADMIN_PASSWORD || 'admin123',
   },
   supabase: {

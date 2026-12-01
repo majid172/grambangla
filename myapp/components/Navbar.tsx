@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 import { useSettings } from '@/context/SettingsContext';
+import BroccoliLogo from '@/components/BroccoliLogo';
 import {
   Search,
   ShoppingBag,
@@ -14,7 +15,6 @@ import {
   PhoneCall,
   Truck,
   ShieldCheck,
-  Leaf,
   Sparkles,
   ChevronRight
 } from 'lucide-react';
@@ -47,7 +47,7 @@ export default function Navbar() {
     { name: 'হোম', href: '/' },
     { name: 'শপ', href: '/shop' },
     { name: 'ক্যাটাগরি', href: '/categories' },
-    { name: `কেন ${settings.storeName || 'গ্রামবাংলা'}`, href: '/#why-us' },
+    { name: `কেন ${settings.storeName || 'Broccoli'}`, href: '/#why-us' },
     { name: 'গ্রাহক মতামত', href: '/#reviews' },
     { name: 'যোগাযোগ', href: '/contact' },
   ];
@@ -61,7 +61,7 @@ export default function Navbar() {
             <span className="inline-flex items-center gap-1 bg-[#E5B83F] text-[#244C32] px-2 py-0.5 rounded-full text-[11px] font-bold">
               <Sparkles className="w-3 h-3" /> অফার
             </span>
-            <span>{settings.announcementText || 'কুপন GRAMBANGLA10 দিয়ে পান যেকোনো অর্ডারে ১০% ছাড়!'}</span>
+            <span>{settings.announcementText || 'কুপন BROCCOLI10 দিয়ে পান যেকোনো অর্ডারে ১০% ছাড়!'}</span>
           </div>
 
           <div className="hidden md:flex items-center gap-5 text-gray-200">
@@ -92,20 +92,20 @@ export default function Navbar() {
           <div className="flex items-center justify-between">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2.5 group">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#244C32] flex items-center justify-center text-[#E5B83F] shadow-md group-hover:scale-105 transition-transform duration-300">
-                <Leaf className="w-6 h-6 transform -rotate-12" />
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#244C32] flex items-center justify-center shadow-md border border-[#E5B83F]/30 group-hover:scale-105 transition-transform duration-300">
+                <BroccoliLogo variant="on-dark" className="w-7 h-7" />
               </div>
               <div className="flex flex-col">
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1.5">
                   <span className="font-extrabold text-2xl sm:text-2xl tracking-tight text-[#244C32]">
-                    {settings.storeName || 'গ্রামবাংলা'}
+                    {settings.storeName || 'Broccoli'}
                   </span>
-                  <span className="text-xs bg-[#E5B83F]/30 text-[#244C32] font-bold px-1.5 py-0.5 rounded">
+                  <span className="text-[11px] bg-[#E5B83F]/30 text-[#244C32] font-bold px-1.5 py-0.5 rounded">
                     অর্গানিক
                   </span>
                 </div>
                 <span className="text-[11px] text-[#252B25]/80 font-medium tracking-wide">
-                  খাঁটি খাবার, বাংলার স্বাদ
+                  খাঁটি ও সতেজ প্রাকৃতিক খাবার
                 </span>
               </div>
             </Link>

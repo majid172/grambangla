@@ -4,8 +4,8 @@ import React from 'react';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 import { useSettings } from '@/context/SettingsContext';
+import BroccoliLogo from '@/components/BroccoliLogo';
 import {
-  Leaf,
   MapPin,
   Phone,
   Mail,
@@ -26,21 +26,21 @@ export default function Footer() {
           {/* Brand Info */}
           <div className="lg:col-span-2 space-y-4">
             <Link href="/" className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-[#E5B83F] flex items-center justify-center text-[#244C32] shadow-md">
-                <Leaf className="w-6 h-6 transform -rotate-12" />
+              <div className="w-11 h-11 rounded-2xl bg-[#E5B83F] flex items-center justify-center shadow-md">
+                <BroccoliLogo variant="on-gold" className="w-7 h-7" />
               </div>
               <div>
                 <span className="font-extrabold text-2xl tracking-tight text-white">
-                  {settings.storeName || 'গ্রামবাংলা'}
+                  {settings.storeName || 'Broccoli'}
                 </span>
                 <p className="text-xs text-[#E5B83F] font-medium">
-                  খাঁটি খাবার, বাংলার স্বাদ
+                  খাঁটি ও সতেজ অর্গানিক খাবার
                 </p>
               </div>
             </Link>
 
             <p className="text-sm text-gray-300 leading-relaxed pr-4">
-              {settings.storeName || 'গ্রামবাংলা'} বাংলাদেশের প্রতিটি ঘরে পৌঁছে দিচ্ছে খাঁটি কাঠের ঘানিভাঙা সরিষার তেল, পাবনার গাওয়া ঘি, সুন্দরবনের প্রাকৃতিক কাঁচা মধু এবং দেশীয় কৃষকদের হাতে উৎপাদিত বিষমুক্ত নিরাপদ খাদ্যশস্য। আমাদের প্রতিশ্রুতি—আপসবিহীন খাঁটি স্বাদ ও সুস্থ জীবন।
+              {settings.storeName || 'Broccoli'} বাংলাদেশের প্রতিটি ঘরে পৌঁছে দিচ্ছে খাঁটি কাঠের ঘানিভাঙা সরিষার তেল, পাবনার গাওয়া ঘি, সুন্দরবনের প্রাকৃতিক কাঁচা মধু এবং দেশীয় কৃষকদের হাতে উৎপাদিত বিষমুক্ত নিরাপদ খাদ্যশস্য। আমাদের প্রতিশ্রুতি—আপসবিহীন খাঁটি স্বাদ ও সুস্থ জীবন।
             </p>
 
             {/* Social Icons */}
@@ -104,7 +104,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/#why-us" className="hover:text-white flex items-center gap-1.5 transition-colors">
-                  <ArrowRight className="w-3.5 h-3.5 text-[#E5B83F]" /> কেন {settings.storeName || 'গ্রামবাংলা'}
+                  <ArrowRight className="w-3.5 h-3.5 text-[#E5B83F]" /> কেন {settings.storeName || 'Broccoli'}
                 </Link>
               </li>
               <li>
@@ -167,8 +167,8 @@ export default function Footer() {
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#E5B83F] shrink-0" />
-                <a href={`mailto:${settings.email || 'support@grambangla.com'}`} className="hover:text-white">
-                  {settings.email || 'support@grambangla.com'}
+                <a href={`mailto:${settings.email || 'support@broccoli.com'}`} className="hover:text-white">
+                  {settings.email || 'support@broccoli.com'}
                 </a>
               </li>
               <li className="pt-2">
@@ -202,7 +202,7 @@ export default function Footer() {
 
         {/* Bottom Bar & Policies */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-400">
-          <p suppressHydrationWarning>© 2026 {settings.storeName || 'গ্রামবাংলা'}. সর্বস্বত্ব সংরক্ষিত।</p>
+          <p suppressHydrationWarning>© 2026 {settings.storeName || 'Broccoli'}. সর্বস্বত্ব সংরক্ষিত।</p>
 
           <div className="flex flex-wrap items-center gap-4 text-gray-300">
             <Link

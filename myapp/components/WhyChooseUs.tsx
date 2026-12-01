@@ -59,7 +59,7 @@ export default function WhyChooseUs() {
             <span>আমাদের প্রতিশ্রুতি</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-[#244C32] tracking-tight">
-            কেন {settings.storeName || 'গ্রামবাংলা'}কে বেছে নেবেন?
+            কেন {settings.storeName || 'Broccoli'}-কে বেছে নেবেন?
           </h2>
           <p className="mt-3 text-base text-gray-700">
             আমরা শুধু খাদ্যপণ্য বিক্রি করি না, প্রতিটি পরিবারের কাছে পৌঁছে দিই বিশুদ্ধতা, নিরাপত্তা এবং বাংলার ঐতিহ্যের আসল স্বাদ।

@@ -13,7 +13,7 @@ export default function OrderSuccessModal() {
 
   const handleWhatsAppInquiry = () => {
     const text = encodeURIComponent(
-      `হ্যালো ${settings.storeName || 'গ্রামবাংলা'}, আমার অর্ডার আইডি ${completedOrder.orderId}। মোট প্রদেয় ৳${completedOrder.total}। আমি ডেলিভারি স্ট্যাটাস জানতে চাই।`
+      `হ্যালো ${settings.storeName || 'Broccoli'}, আমার অর্ডার আইডি ${completedOrder.orderId}। মোট প্রদেয় ৳${completedOrder.total}। আমি ডেলিভারি স্ট্যাটাস জানতে চাই।`
     );
     const cleanNum = (settings.whatsapp || '01312617206').replace(/\D/g, '');
     const fullNum = cleanNum.startsWith('88') ? cleanNum : `88${cleanNum}`;

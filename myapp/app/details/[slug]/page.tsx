@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     api.settings.get().catch(() => null),
   ]);
   const product = result?.data;
-  const storeName = settingsRes?.data?.storeName || 'গ্রামবাংলা';
+  const storeName = settingsRes?.data?.storeName || 'Broccoli';
 
   if (!product) {
     return {

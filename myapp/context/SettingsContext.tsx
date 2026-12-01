@@ -12,10 +12,10 @@ interface SettingsContextType {
 }
 
 const DEFAULT_SETTINGS: StoreSettings = {
-  storeName: 'গ্রামবাংলা',
+  storeName: 'Broccoli',
   hotline: '01312617206',
   whatsapp: '01312617206',
-  email: 'info@grambangla.com',
+  email: 'info@broccoli.com',
   address: 'ঢাকা, বাংলাদেশ',
   deliveryDhaka: 70,
   deliveryOutside: 130,

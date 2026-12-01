@@ -14,6 +14,7 @@ import {
 } from '@/types';
 import { triggerTopProgress } from '@/components/TopProgressBar';
 import { api } from '@/lib/api';
+import BroccoliLogo from '@/components/BroccoliLogo';
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -56,7 +57,7 @@ import {
 export default function AdminPage() {
   // Authentication State
   const [isAuthenticated, setIsAuthenticated] = useState(true);
-  const [loginEmail, setLoginEmail] = useState('admin@গ্রামবাংলা.com');
+  const [loginEmail, setLoginEmail] = useState('admin@broccoli.com');
   const [loginPassword, setLoginPassword] = useState('admin123');
   const [authError, setAuthError] = useState('');
 
@@ -71,7 +72,7 @@ export default function AdminPage() {
   const [customers, setCustomers] = useState<AdminCustomer[]>([]);
   const [coupons, setCoupons] = useState<AdminCoupon[]>([]);
   const [settings, setSettings] = useState<StoreSettings>({
-    storeName: 'গ্রামবাংলা',
+    storeName: 'Broccoli',
     hotline: '',
     whatsapp: '',
     email: '',
@@ -228,7 +229,7 @@ export default function AdminPage() {
     setNewProdLocation('সিরাজগঞ্জ');
     setNewProdStockCount(50);
     setNewProdInStock(true);
-    setNewProdShortDesc('গ্রামবাংলার নিজস্ব তত্ত্বাবধানে প্রস্তুত শতভাগ খাঁটি ও প্রাকৃতিক খাবার।');
+    setNewProdShortDesc('Broccoli-র নিজস্ব তত্ত্বাবধানে প্রস্তুত শতভাগ খাঁটি ও প্রাকৃতিক খাবার।');
     setNewProdImage('https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=800&q=80');
     setActiveTab('add-product');
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -382,7 +383,7 @@ export default function AdminPage() {
         nameEn: newProdNameEn || newProdNameBn,
         category: newProdCategory,
         categoryNameBn: categoryNames[newProdCategory] || 'অর্গানিক ফুড',
-        shortDescBn: newProdShortDesc || 'গ্রামবাংলার নিজস্ব তত্ত্বাবধানে প্রস্তুত শতভাগ খাঁটি ও প্রাকৃতিক খাবার।',
+        shortDescBn: newProdShortDesc || 'Broccoli-র নিজস্ব তত্ত্বাবধানে প্রস্তুত শতভাগ খাঁটি ও প্রাকৃতিক খাবার।',
         fullDescBn: 'কোনো প্রকার প্রিজারভেটিভ বা ভেজাল ছাড়া বিশুদ্ধ দেশীয় উপায়ে তৈরি।',
         price: Number(newProdPrice),
         originalPrice: Number(newProdOriginalPrice),
@@ -546,7 +547,7 @@ export default function AdminPage() {
   // Login handler
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (loginEmail === 'admin@গ্রামবাংলা.com' && loginPassword === 'admin123') {
+    if ((loginEmail === 'admin@broccoli.com' || loginEmail === 'admin@গ্রামবাংলা.com') && loginPassword === 'admin123') {
       setIsAuthenticated(true);
       setAuthError('');
       showToast('অ্যাডমিন ড্যাশবোর্ডে স্বাগতম!');
@@ -561,10 +562,10 @@ export default function AdminPage() {
       <div className="min-h-screen bg-[#FAF8F0] flex items-center justify-center p-4">
         <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl border border-[#244C32]/10 space-y-6">
           <div className="text-center space-y-2">
-            <div className="w-14 h-14 bg-[#244C32] rounded-2xl flex items-center justify-center mx-auto text-[#E5B83F] shadow-lg">
-              <Leaf className="w-8 h-8" />
+            <div className="w-14 h-14 bg-[#244C32] rounded-2xl flex items-center justify-center mx-auto shadow-lg border border-[#E5B83F]/30">
+              <BroccoliLogo variant="on-dark" className="w-9 h-9" />
             </div>
-            <h2 className="text-2xl font-black text-[#244C32]">{settings.storeName || 'গ্রামবাংলা'} অ্যাডমিন</h2>
+            <h2 className="text-2xl font-black text-[#244C32]">{settings.storeName || 'Broccoli'} অ্যাডমিন</h2>
             <p className="text-xs text-gray-500 font-medium">নিরাপদ স্টোর ম্যানেজমেন্ট পোর্টাল</p>
           </div>
 
@@ -608,7 +609,7 @@ export default function AdminPage() {
 
           <div className="pt-2 border-t border-gray-100 text-center">
             <div className="text-[11px] text-gray-400">
-              ডেমো এক্সেস: <code className="bg-gray-100 px-1.5 py-0.5 rounded text-gray-700 font-mono">admin@গ্রামবাংলা.com</code> / <code className="bg-gray-100 px-1.5 py-0.5 rounded text-gray-700 font-mono">admin123</code>
+              ডেমো এক্সেস: <code className="bg-gray-100 px-1.5 py-0.5 rounded text-gray-700 font-mono">admin@broccoli.com</code> / <code className="bg-gray-100 px-1.5 py-0.5 rounded text-gray-700 font-mono">admin123</code>
             </div>
           </div>
         </div>
@@ -644,10 +645,10 @@ export default function AdminPage() {
           <div className="p-5 border-b border-white/10 flex items-center justify-between">
             <Link href="/" className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-[#E5B83F] text-[#1E432B] flex items-center justify-center font-bold shadow-sm">
-                <Leaf className="w-5 h-5" />
+                <BroccoliLogo variant="on-gold" className="w-6 h-6" />
               </div>
               <div>
-                <h1 className="font-extrabold text-base tracking-tight text-white">{settings.storeName || 'গ্রামবাংলা'}</h1>
+                <h1 className="font-extrabold text-base tracking-tight text-white">{settings.storeName || 'Broccoli'}</h1>
                 <span className="text-[10px] text-emerald-200 uppercase tracking-widest font-semibold block">অ্যাডমিন প্যানেল</span>
               </div>
             </Link>
@@ -800,7 +801,7 @@ export default function AdminPage() {
             </button>
 
             <div>
-              <div className="text-xs text-gray-500 font-medium hidden sm:block">{settings.storeName || 'গ্রামবাংলা'} ইকমার্স প্ল্যাটফর্ম</div>
+              <div className="text-xs text-gray-500 font-medium hidden sm:block">{settings.storeName || 'Broccoli'} ইকমার্স প্ল্যাটফর্ম</div>
               <h2 className="text-base sm:text-lg font-black text-[#244C32]">
                 {activeTab === 'overview' && 'ড্যাশবোর্ড ও বিশ্লেষণ'}
                 {activeTab === 'orders' && 'অর্ডার ব্যবস্থাপনা'}
@@ -1225,7 +1226,7 @@ export default function AdminPage() {
                                   <Eye className="w-3.5 h-3.5" />
                                 </button>
                                 <a
-                                  href={`https://wa.me/88${order.phone}?text=${encodeURIComponent(`আসসালামু আলাইকুম ${order.customerName}, ${settings.storeName || 'গ্রামবাংলা'} থেকে আপনার অর্ডার #${order.orderId} সম্পর্কিত বার্তা:`)}`}
+                                  href={`https://wa.me/88${order.phone}?text=${encodeURIComponent(`আসসালামু আলাইকুম ${order.customerName}, ${settings.storeName || 'Broccoli'} থেকে আপনার অর্ডার #${order.orderId} সম্পর্কিত বার্তা:`)}`}
                                   target="_blank"
                                   title="হোয়াটসঅ্যাপে মেসেজ পাঠান"
                                   className="p-1.5 rounded-lg border border-emerald-200 text-emerald-600 hover:bg-emerald-50 transition-colors"
@@ -2785,12 +2786,12 @@ export default function AdminPage() {
             <div className="border-b border-gray-200 pb-5 mb-5 flex flex-col sm:flex-row justify-between items-start gap-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-[#244C32] text-[#E5B83F] flex items-center justify-center font-bold">
-                    <Leaf className="w-4 h-4" />
+                  <div className="w-8 h-8 rounded-xl bg-[#244C32] flex items-center justify-center font-bold">
+                    <BroccoliLogo variant="on-dark" className="w-5 h-5" />
                   </div>
-                  <h3 className="font-extrabold text-lg text-[#244C32]">{settings.storeName || 'গ্রামবাংলা'}</h3>
+                  <h3 className="font-extrabold text-lg text-[#244C32]">{settings.storeName || 'Broccoli'}</h3>
                 </div>
-                <p className="text-xs text-gray-500 mt-1">খাঁটি খাবার, বাংলার স্বাদ • ধানমন্ডি, ঢাকা</p>
+                <p className="text-xs text-gray-500 mt-1">খাঁটি ও সতেজ অর্গানিক খাবার • ধানমন্ডি, ঢাকা</p>
                 <p className="text-xs text-gray-500">হটলাইন: {settings.hotline}</p>
               </div>
 
@@ -2876,7 +2877,7 @@ export default function AdminPage() {
               </button>
 
               <a
-                href={`https://wa.me/88${selectedOrderForInvoice.phone}?text=${encodeURIComponent(`আসসালামু আলাইকুম ${selectedOrderForInvoice.customerName}, ${settings.storeName || 'গ্রামবাংলা'} থেকে আপনার অর্ডার #${selectedOrderForInvoice.orderId} (মোট ৳${selectedOrderForInvoice.total}) কনফার্ম হয়েছে।`)}`}
+                href={`https://wa.me/88${selectedOrderForInvoice.phone}?text=${encodeURIComponent(`আসসালামু আলাইকুম ${selectedOrderForInvoice.customerName}, ${settings.storeName || 'Broccoli'} থেকে আপনার অর্ডার #${selectedOrderForInvoice.orderId} (মোট ৳${selectedOrderForInvoice.total}) কনফার্ম হয়েছে।`)}`}
                 target="_blank"
                 className="h-10 px-4 bg-[#25D366] hover:bg-[#1EBE5D] text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm"
               >
@@ -2911,7 +2912,7 @@ export default function AdminPage() {
                   required
                   value={newCpnCode}
                   onChange={(e) => setNewCpnCode(e.target.value)}
-                  placeholder="GRAMBANGLA15"
+                  placeholder="BROCCOLI15"
                   className="w-full uppercase font-mono font-bold bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 focus:outline-none focus:border-[#244C32]"
                 />
               </div>

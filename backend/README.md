@@ -1,6 +1,6 @@
-# 🌿 GramBangla (গ্রামবাংলা) Organic Food — Express.js REST API with Supabase
+# 🥦 Broccoli Organic Food — Express.js REST API with Supabase
 
-A modern, fast, and production-ready Express.js REST API for GramBangla E-commerce platform with optional Supabase PostgreSQL integration.
+A modern, fast, and production-ready Express.js REST API for Broccoli E-commerce platform with optional Supabase PostgreSQL integration.
 
 ---
 

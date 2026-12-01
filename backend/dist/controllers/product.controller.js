@@ -90,7 +90,7 @@ export const createProduct = async (req, res) => {
             nameEn: body.nameEn || body.nameBn,
             category: body.category || 'mustard-oil',
             categoryNameBn: body.categoryNameBn || 'অর্গানিক ফুড',
-            shortDescBn: body.shortDescBn || 'গ্রামবাংলার নিজস্ব তত্ত্বাবধানে প্রস্তুত খাঁটি ও পুষ্টিকর খাদ্যপণ্য।',
+            shortDescBn: body.shortDescBn || 'Broccoli-র নিজস্ব তত্ত্বাবধানে প্রস্তুত খাঁটি ও পুষ্টিকর খাদ্যপণ্য।',
             fullDescBn: body.fullDescBn || 'কোনো প্রকার রাসায়নিক ও প্রিজারভেটিভ মুক্ত শতভাগ খাঁটি দেশীয় খাবার।',
             price: Number(body.price),
             originalPrice: body.originalPrice ? Number(body.originalPrice) : undefined,

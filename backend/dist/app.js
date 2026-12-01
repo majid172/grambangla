@@ -17,7 +17,7 @@ if (config.nodeEnv !== 'test') {
 app.use('/api', apiRoutes);
 app.get('/', (_req, res) => {
     res.json({
-        message: 'Welcome to গ্রামবাংলা (GramBangla) Organic Food API Service',
+        message: 'Welcome to Broccoli Organic Food API Service',
         docs: '/api/health',
         endpoints: {
             products: '/api/products',

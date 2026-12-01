@@ -1,7 +1,7 @@
 {
   "name": "grambangla-backend",
   "version": "1.0.0",
-  "description": "Express.js REST API for GramBangla Organic Food E-commerce",
+  "description": "Express.js REST API for Broccoli Organic Food E-commerce",
   "type": "module",
   "main": "dist/server.js",
   "scripts": {

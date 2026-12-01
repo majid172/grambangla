@@ -11,7 +11,7 @@ const router = Router();
 router.get('/health', (_req, res) => {
     res.json({
         status: 'healthy',
-        service: 'গ্রামবাংলা E-commerce API',
+        service: 'Broccoli E-commerce API',
         timestamp: new Date().toISOString(),
     });
 });

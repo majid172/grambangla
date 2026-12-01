@@ -28,7 +28,7 @@ export default function AuthModal() {
     e.preventDefault();
     if (!loginIdentifier) return;
     setLoggedInUser(loginIdentifier);
-    showToast(`সফলভাবে লগইন হয়েছে! স্বাগতম ${settings.storeName || 'গ্রামবাংলা'}য়।`);
+    showToast(`সফলভাবে লগইন হয়েছে! স্বাগতম ${settings.storeName || 'Broccoli'}-এ।`);
     setTimeout(() => {
       setIsAuthOpen(false);
     }, 1000);

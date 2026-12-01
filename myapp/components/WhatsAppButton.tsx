@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { MessageCircle, X, Send, Leaf } from 'lucide-react';
+import { MessageCircle, X, Send } from 'lucide-react';
 import { trackContact } from '@/lib/fpixel';
 import { useSettings } from '@/context/SettingsContext';
+import BroccoliLogo from '@/components/BroccoliLogo';
 
 export default function WhatsAppButton() {
   const { settings } = useSettings();
@@ -13,7 +14,7 @@ export default function WhatsAppButton() {
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
     trackContact('whatsapp', 'floating_widget');
-    const encoded = encodeURIComponent(message || `হ্যালো ${settings.storeName || 'গ্রামবাংলা'}, আমি কিছু তথ্য জানতে চাচ্ছি।`);
+    const encoded = encodeURIComponent(message || `হ্যালো ${settings.storeName || 'Broccoli'}, আমি কিছু তথ্য জানতে চাচ্ছি।`);
     const cleanNum = (settings.whatsapp || '01700123456').replace(/\D/g, '');
     const fullNum = cleanNum.startsWith('88') ? cleanNum : `88${cleanNum}`;
     window.open(`https://wa.me/${fullNum}?text=${encoded}`, '_blank');
@@ -29,10 +30,10 @@ export default function WhatsAppButton() {
           <div className="bg-[#244C32] text-white p-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-[#E5B83F] flex items-center justify-center text-[#244C32] font-bold">
-                <Leaf className="w-5 h-5" />
+                <BroccoliLogo variant="on-gold" className="w-6 h-6" />
               </div>
               <div>
-                <h4 className="font-semibold text-sm">{settings.storeName || 'গ্রামবাংলা'} কাস্টমার কেয়ার</h4>
+                <h4 className="font-semibold text-sm">{settings.storeName || 'Broccoli'} কাস্টমার কেয়ার</h4>
                 <div className="flex items-center gap-1.5 text-xs text-emerald-200">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                   অনলাইন আছেন (সকাল ৯টা - রাত ১০টা)
@@ -50,7 +51,7 @@ export default function WhatsAppButton() {
 
           <div className="p-4 bg-[#FAF8F0] space-y-3 max-h-60 overflow-y-auto text-xs">
             <div className="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm text-gray-700 border border-gray-100">
-              আসসালামু আলাইকুম! খাঁটি খাবারের {settings.storeName || 'গ্রামবাংলা'}য় আপনাকে স্বাগতম। সরিষার তেল, ঘি বা অর্ডার নিয়ে কোনো প্রশ্ন থাকলে এখানে লিখুন।
+              আসসালামু আলাইকুম! খাঁটি খাবারের {settings.storeName || 'Broccoli'}-এ আপনাকে স্বাগতম। সরিষার তেল, ঘি বা অর্ডার নিয়ে কোনো প্রশ্ন থাকলে এখানে লিখুন।
             </div>
             <div className="bg-emerald-50 text-emerald-800 p-2 rounded-xl text-center font-medium border border-emerald-100">
               দ্রুত রিপ্লাই পেতে সরাসরি হোয়াটসঅ্যাপে যুক্ত হোন

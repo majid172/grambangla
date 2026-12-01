@@ -2,15 +2,13 @@
 
 import React from 'react';
 import { useSettings } from '@/context/SettingsContext';
+import BroccoliLogo from '@/components/BroccoliLogo';
 import {
   ShoppingBag,
   ArrowRight,
   PhoneCall,
-  Sparkles,
   CheckCircle,
-  Leaf,
-  Clock,
-  ShieldAlert
+  Clock
 } from 'lucide-react';
 
 export default function Hero() {
@@ -110,7 +108,7 @@ export default function Hero() {
                 <img className="w-8 h-8 rounded-full border-2 border-white object-cover" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=80" alt="Customer" />
               </div>
               <div className="font-semibold text-gray-800">
-                <strong className="text-[#244C32] font-black">১২,৫০০+ পরিবার</strong> ঢাকা ও সারা দেশে নিয়মিত {settings.storeName || 'গ্রামবাংলা'}র খাদ্যপণ্য গ্রহণ করছেন।
+                <strong className="text-[#244C32] font-black">১২,৫০০+ পরিবার</strong> ঢাকা ও সারা দেশে নিয়মিত {settings.storeName || 'Broccoli'}-র খাদ্যপণ্য গ্রহণ করছেন।
               </div>
             </div>
 
@@ -128,7 +126,7 @@ export default function Hero() {
                 <div className="relative h-80 sm:h-96 md:h-[430px] rounded-2xl overflow-hidden group">
                   <img
                     src="https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=1200&q=85"
-                    alt={`${settings.storeName || 'গ্রামবাংলা'} খাঁটি সরিষার তেল ও গ্রামীণ ঐতিহ্য`}
+                    alt={`${settings.storeName || 'Broccoli'} খাঁটি সরিষার তেল ও প্রাকৃতিক ঐতিহ্য`}
                     className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
                   />
 
@@ -159,8 +157,8 @@ export default function Hero() {
 
               {/* Floating Seal 1 - Top Left */}
               <div className="absolute -top-3 -left-3 sm:-left-5 bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-xl border border-[#244C32]/15 flex items-center gap-2.5 animate-float hidden sm:flex">
-                <div className="w-10 h-10 rounded-xl bg-[#244C32] text-[#E5B83F] flex items-center justify-center font-bold">
-                  <Leaf className="w-5 h-5" />
+                <div className="w-10 h-10 rounded-xl bg-[#244C32] flex items-center justify-center font-bold">
+                  <BroccoliLogo variant="on-dark" className="w-6 h-6" />
                 </div>
                 <div>
                   <div className="text-xs font-bold text-[#244C32]">১০০% ভেজালমুক্ত গ্যারান্টি</div>

@@ -11,10 +11,10 @@ export default function DynamicPageTitle() {
   useEffect(() => {
     if (typeof document === 'undefined') return;
 
-    const siteName = settings.storeName?.trim() || 'গ্রামবাংলা';
+    const siteName = settings.storeName?.trim() || 'Broccoli';
 
     if (pathname === '/') {
-      document.title = `${siteName} | খাঁটি খাবার, বাংলার স্বাদ`;
+      document.title = `${siteName} | খাঁটি ও সতেজ অর্গানিক খাবার`;
     } else if (pathname === '/shop') {
       document.title = `শপ ও সমস্ত পণ্য | ${siteName}`;
     } else if (pathname === '/categories') {
@@ -29,7 +29,7 @@ export default function DynamicPageTitle() {
         document.title = `${siteName} | খাঁটি খাবার`;
       }
     } else {
-      document.title = `${siteName} | খাঁটি খাবার, বাংলার স্বাদ`;
+      document.title = `${siteName} | খাঁটি ও সতেজ অর্গানিক খাবার`;
     }
   }, [pathname, settings.storeName]);
 

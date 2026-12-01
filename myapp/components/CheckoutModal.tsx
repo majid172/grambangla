@@ -62,7 +62,7 @@ export default function CheckoutModal() {
 
     const randomNum = Math.floor(1000 + Math.random() * 9000);
     const newOrder: OrderDetails = {
-      orderId: `GB-2026-${randomNum}`,
+      orderId: `BR-2026-${randomNum}`,
       customerName: name,
       phone,
       email: email || 'তথ্য দেওয়া হয়নি',

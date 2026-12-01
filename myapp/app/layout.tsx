@@ -7,7 +7,7 @@ import { SettingsProvider } from "@/context/SettingsContext";
 import { api } from "@/lib/api";
 
 export async function generateMetadata(): Promise<Metadata> {
-  let siteName = "গ্রামবাংলা";
+  let siteName = "Broccoli";
   try {
     const res = await api.settings.get();
     if (res?.data?.storeName) {
@@ -19,16 +19,22 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: {
-      default: `${siteName} | খাঁটি খাবার, বাংলার স্বাদ`,
+      default: `${siteName} | খাঁটি ও সতেজ অর্গানিক খাবার`,
       template: `%s | ${siteName}`,
     },
-    description: `${siteName} - খাঁটি সরিষার তেল, ঘি, সুন্দরবনের মধু এবং শতভাগ বিশুদ্ধ দেশীয় খাবার সরাসরি আপনার ঘরে।`,
-    keywords: [siteName, "সরিষার তেল", "খাঁটি ঘি", "সুন্দরবনের মধু", "দেশি চাল", "অর্গানিক ফুড"],
+    description: `${siteName} - খাঁটি সরিষার তেল, ঘি, সুন্দরবনের মধু এবং শতভাগ বিশুদ্ধ দেশীয় অর্গানিক খাবার সরাসরি আপনার ঘরে।`,
+    keywords: [siteName, "Broccoli Organic", "সরিষার তেল", "খাঁটি ঘি", "সুন্দরবনের মধু", "দেশি চাল", "অর্গানিক ফুড"],
+    icons: {
+      icon: "/broccoli-logo.svg",
+      shortcut: "/broccoli-logo.svg",
+      apple: "/broccoli-logo.svg",
+    },
     openGraph: {
-      title: `${siteName} | খাঁটি খাবার, বাংলার স্বাদ`,
-      description: "প্রকৃতির বিশুদ্ধতা, আপনার পরিবারের জন্য। ১০০% খাঁটি ও ঐতিহ্যবাহী দেশীয় খাবার।",
+      title: `${siteName} | খাঁটি ও সতেজ অর্গানিক খাবার`,
+      description: "প্রকৃতির বিশুদ্ধতা, আপনার পরিবারের জন্য। ১০০% খাঁটি ও সতেজ অর্গানিক খাবার।",
       type: "website",
       locale: "bn_BD",
+      images: ["/broccoli-logo.svg"],
     },
   };
 }
