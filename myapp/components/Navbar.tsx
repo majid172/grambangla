@@ -91,10 +91,8 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             {/* Logo */}
-            <Link href="/" className="flex items-center gap-2.5 group">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#244C32] flex items-center justify-center shadow-md border border-[#E5B83F]/30 group-hover:scale-105 transition-transform duration-300">
-                <BroccoliLogo variant="on-dark" className="w-7 h-7" />
-              </div>
+            <Link href="/" className="flex items-center gap-3 group">
+              <BroccoliLogo className="w-12 h-12 sm:w-14 sm:h-14 ring-2 ring-[#244C32]/20 shadow-md group-hover:scale-105 transition-transform duration-300" />
               <div className="flex flex-col">
                 <div className="flex items-center gap-1.5">
                   <span className="font-extrabold text-2xl sm:text-2xl tracking-tight text-[#244C32]">

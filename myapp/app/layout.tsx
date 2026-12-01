@@ -25,16 +25,16 @@ export async function generateMetadata(): Promise<Metadata> {
     description: `${siteName} - খাঁটি সরিষার তেল, ঘি, সুন্দরবনের মধু এবং শতভাগ বিশুদ্ধ দেশীয় অর্গানিক খাবার সরাসরি আপনার ঘরে।`,
     keywords: [siteName, "Broccoli Organic", "সরিষার তেল", "খাঁটি ঘি", "সুন্দরবনের মধু", "দেশি চাল", "অর্গানিক ফুড"],
     icons: {
-      icon: "/broccoli-logo.svg",
-      shortcut: "/broccoli-logo.svg",
-      apple: "/broccoli-logo.svg",
+      icon: "/broccoli.jpg",
+      shortcut: "/broccoli.jpg",
+      apple: "/broccoli.jpg",
     },
     openGraph: {
       title: `${siteName} | খাঁটি ও সতেজ অর্গানিক খাবার`,
       description: "প্রকৃতির বিশুদ্ধতা, আপনার পরিবারের জন্য। ১০০% খাঁটি ও সতেজ অর্গানিক খাবার।",
       type: "website",
       locale: "bn_BD",
-      images: ["/broccoli-logo.svg"],
+      images: ["/broccoli.jpg"],
     },
   };
 }

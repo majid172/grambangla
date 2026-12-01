@@ -157,9 +157,7 @@ export default function Hero() {
 
               {/* Floating Seal 1 - Top Left */}
               <div className="absolute -top-3 -left-3 sm:-left-5 bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-xl border border-[#244C32]/15 flex items-center gap-2.5 animate-float hidden sm:flex">
-                <div className="w-10 h-10 rounded-xl bg-[#244C32] flex items-center justify-center font-bold">
-                  <BroccoliLogo variant="on-dark" className="w-6 h-6" />
-                </div>
+                <BroccoliLogo className="w-12 h-12 ring-1 ring-[#244C32]/20 shadow-sm" />
                 <div>
                   <div className="text-xs font-bold text-[#244C32]">১০০% ভেজালমুক্ত গ্যারান্টি</div>
                   <div className="text-[10px] text-gray-500">কোনো প্রিজারভেটিভ নেই</div>

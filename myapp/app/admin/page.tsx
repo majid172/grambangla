@@ -561,10 +561,8 @@ export default function AdminPage() {
     return (
       <div className="min-h-screen bg-[#FAF8F0] flex items-center justify-center p-4">
         <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl border border-[#244C32]/10 space-y-6">
-          <div className="text-center space-y-2">
-            <div className="w-14 h-14 bg-[#244C32] rounded-2xl flex items-center justify-center mx-auto shadow-lg border border-[#E5B83F]/30">
-              <BroccoliLogo variant="on-dark" className="w-9 h-9" />
-            </div>
+          <div className="text-center space-y-2.5">
+            <BroccoliLogo className="w-24 h-24 mx-auto ring-2 ring-[#244C32]/20 shadow-lg" />
             <h2 className="text-2xl font-black text-[#244C32]">{settings.storeName || 'Broccoli'} অ্যাডমিন</h2>
             <p className="text-xs text-gray-500 font-medium">নিরাপদ স্টোর ম্যানেজমেন্ট পোর্টাল</p>
           </div>
@@ -643,10 +641,8 @@ export default function AdminPage() {
         <div>
           {/* Brand Header */}
           <div className="p-5 border-b border-white/10 flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#E5B83F] text-[#1E432B] flex items-center justify-center font-bold shadow-sm">
-                <BroccoliLogo variant="on-gold" className="w-6 h-6" />
-              </div>
+            <Link href="/" className="flex items-center gap-3">
+              <BroccoliLogo className="w-12 h-12 ring-2 ring-[#E5B83F]/75 shadow-md" />
               <div>
                 <h1 className="font-extrabold text-base tracking-tight text-white">{settings.storeName || 'Broccoli'}</h1>
                 <span className="text-[10px] text-emerald-200 uppercase tracking-widest font-semibold block">অ্যাডমিন প্যানেল</span>
@@ -2785,10 +2781,8 @@ export default function AdminPage() {
             {/* Printable Invoice Header */}
             <div className="border-b border-gray-200 pb-5 mb-5 flex flex-col sm:flex-row justify-between items-start gap-4">
               <div>
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-[#244C32] flex items-center justify-center font-bold">
-                    <BroccoliLogo variant="on-dark" className="w-5 h-5" />
-                  </div>
+                <div className="flex items-center gap-2.5">
+                  <BroccoliLogo className="w-14 h-14 ring-1 ring-[#244C32]/20 shadow-xs" />
                   <h3 className="font-extrabold text-lg text-[#244C32]">{settings.storeName || 'Broccoli'}</h3>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">খাঁটি ও সতেজ অর্গানিক খাবার • ধানমন্ডি, ঢাকা</p>

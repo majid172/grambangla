@@ -25,10 +25,8 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-white/10">
           {/* Brand Info */}
           <div className="lg:col-span-2 space-y-4">
-            <Link href="/" className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-[#E5B83F] flex items-center justify-center shadow-md">
-                <BroccoliLogo variant="on-gold" className="w-7 h-7" />
-              </div>
+            <Link href="/" className="flex items-center gap-3.5">
+              <BroccoliLogo className="w-16 h-16 ring-2 ring-[#E5B83F]/75 shadow-lg" />
               <div>
                 <span className="font-extrabold text-2xl tracking-tight text-white">
                   {settings.storeName || 'Broccoli'}

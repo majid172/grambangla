@@ -29,9 +29,7 @@ export default function WhatsAppButton() {
         <div className="mb-3 w-80 sm:w-88 bg-white rounded-2xl shadow-2xl border border-[#244C32]/10 overflow-hidden transform transition-all duration-300">
           <div className="bg-[#244C32] text-white p-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#E5B83F] flex items-center justify-center text-[#244C32] font-bold">
-                <BroccoliLogo variant="on-gold" className="w-6 h-6" />
-              </div>
+              <BroccoliLogo className="w-11 h-11 ring-2 ring-[#E5B83F]/75 shadow-sm" />
               <div>
                 <h4 className="font-semibold text-sm">{settings.storeName || 'Broccoli'} কাস্টমার কেয়ার</h4>
                 <div className="flex items-center gap-1.5 text-xs text-emerald-200">
