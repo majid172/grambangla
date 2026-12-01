@@ -15,7 +15,7 @@ export default function BroccoliLogo({
       className={`rounded-full overflow-hidden bg-[#FAF8F0] shrink-0 select-none ${className}`}
     >
       <img
-        src="/broccoli.jpg"
+        src="/brocli.jpg"
         alt="Broccoli Logo"
         className="w-full h-full object-cover scale-[1.06]"
       />
