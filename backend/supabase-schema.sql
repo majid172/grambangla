@@ -159,6 +159,8 @@ CREATE POLICY "Public Read Coupons" ON coupons FOR SELECT USING (true);
 CREATE POLICY "Public Insert Orders" ON orders FOR INSERT WITH CHECK (true);
 CREATE POLICY "Public Read Orders" ON orders FOR SELECT USING (true);
 CREATE POLICY "Public Update Orders" ON orders FOR UPDATE USING (true);
+DROP POLICY IF EXISTS "Public Delete Orders" ON orders;
+CREATE POLICY "Public Delete Orders" ON orders FOR DELETE USING (true);
 CREATE POLICY "Public All Products" ON products FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Public All Customers" ON customers FOR ALL USING (true);
 CREATE POLICY "Public All Messages" ON contact_messages FOR ALL USING (true);

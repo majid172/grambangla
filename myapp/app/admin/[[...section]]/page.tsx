@@ -296,12 +296,17 @@ export default function AdminPage() {
   const handleDeleteOrder = async (orderId: string) => {
     if (confirm(`আপনি কি নিশ্চিতভাবে অর্ডার #${orderId} মুছে ফেলতে চান?`)) {
       triggerTopProgress(450);
+      const previousOrders = [...orders];
       const updated = orders.filter((o) => o.orderId !== orderId);
       updateOrdersState(updated);
-      showToast(`অর্ডার #${orderId} মুছে ফেলা হয়েছে!`);
-      try {
-        await api.orders.delete(orderId);
-      } catch { }
+
+      const res = await api.orders.delete(orderId);
+      if (res?.success) {
+        showToast(`অর্ডার #${orderId} স্থায়ীভাবে মুছে ফেলা হয়েছে!`);
+      } else {
+        updateOrdersState(previousOrders);
+        showToast('সতর্কতা: ডেটাবেজ থেকে অর্ডার মুছা যায়নি (Supabase DELETE পলিসি চেক করুন)।');
+      }
     }
   };
 

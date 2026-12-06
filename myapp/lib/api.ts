@@ -586,14 +586,30 @@ export const api = {
       });
     },
 
-    delete: async (orderId: string) => {
+    delete: async (orderId: string): Promise<{ success: boolean; message?: string }> => {
       try {
-        await supabase.from('orders').delete().eq('order_id', orderId);
-      } catch { }
+        const { data, error } = await supabase
+          .from('orders')
+          .delete()
+          .eq('order_id', orderId)
+          .select();
 
-      return await fetchJson<{ success: boolean; message: string }>(`${API_BASE_URL}/orders/${orderId}`, {
+        if (!error && data && data.length > 0) {
+          return { success: true, message: 'Order deleted successfully' };
+        }
+        if (error) {
+          console.error('Supabase order delete error:', error.message);
+        } else {
+          console.warn('Supabase order delete affected 0 rows (check RLS DELETE policy on orders).');
+        }
+      } catch (err) {
+        console.error('Supabase order delete exception:', err);
+      }
+
+      const res = await fetchJson<{ success: boolean; message: string }>(`${API_BASE_URL}/orders/${orderId}`, {
         method: 'DELETE',
       });
+      return res || { success: false, message: 'Database delete failed (check orders DELETE policy)' };
     },
   },
 
