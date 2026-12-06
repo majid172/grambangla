@@ -220,7 +220,7 @@ class SupabaseDatabase {
     // --- CATEGORIES ---
     categories = {
         getAll: async () => {
-            const { data, error } = await supabase.from('categories').select('*');
+            const { data, error } = await supabase.from('categories').select('*').order('id', { ascending: true });
             if (error) {
                 console.error('Error fetching categories from DB:', error.message);
                 return [];

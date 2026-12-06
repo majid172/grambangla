@@ -227,10 +227,16 @@ export default function AdminPage() {
     });
   }, []);
 
-  // Sync editingCategory when navigating directly to /admin/categories/edit/[id]
+  // Sync editingCategory when navigating to/from /admin/categories/edit/[id]
   useEffect(() => {
     const match = pathname.match(/^\/admin\/categor(?:y|ies)\/edit\/(.+)$/);
-    if (match && categories.length > 0) {
+    if (!match) {
+      if (editingCategory && !pathname.startsWith('/admin/categories/edit')) {
+        setEditingCategory(null);
+      }
+      return;
+    }
+    if (categories.length > 0) {
       const targetId = decodeURIComponent(match[1]);
       const found = categories.find((c) => c.id === targetId || c.slug === targetId);
       if (found && editingCategory?.id !== found.id) {
@@ -243,7 +249,7 @@ export default function AdminPage() {
         setNewCatImage(found.image || '');
       }
     }
-  }, [pathname, categories, editingCategory?.id]);
+  }, [pathname, categories, editingCategory]);
 
   // Sync editingProduct when navigating directly to /admin/products/edit/[id]
   useEffect(() => {
@@ -719,29 +725,35 @@ export default function AdminPage() {
       const updates: Partial<Category> = {
         nameBn: newCatNameBn,
         nameEn: newCatNameEn || newCatNameBn,
-        slug: generatedSlug,
         tagline: newCatTagline,
         descriptionBn: newCatDescBn,
         image: newCatImage,
       };
-      setCategories((prev) =>
-        prev.map((c) => (c.id === editingCategory.id ? { ...c, ...updates } : c))
-      );
+      if (generatedSlug && generatedSlug !== editingCategory.slug) {
+        updates.slug = generatedSlug;
+      }
 
       let savedOk = false;
+      let errMsg = '';
+      let savedCat: Category | undefined;
       try {
         const res = await api.categories.update(editingCategory.id, updates);
         savedOk = Boolean(res?.success);
+        savedCat = res?.data;
+        errMsg = res?.error || '';
       } catch (err) {
         console.error('Failed to update category:', err);
       }
 
+      setCategories((prev) =>
+        prev.map((c) => (c.id === editingCategory.id ? (savedCat || { ...c, ...updates }) : c))
+      );
+
       setActiveTab('categories');
-      setEditingCategory(null);
       showToast(
         savedOk
           ? `ক্যাটাগরি "${newCatNameBn}" সফলভাবে আপডেট হয়েছে!`
-          : 'সতর্কতা: ডেটাবেজে ক্যাটাগরি আপডেট করতে সমস্যা হয়েছে।'
+          : `সতর্কতা: ডেটাবেজে আপডেট হয়নি${errMsg ? ` (${errMsg})` : '।'} `
       );
     } else {
       const newCategory: Category = {

@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS products (
   slug TEXT UNIQUE NOT NULL,
   name_bn TEXT NOT NULL,
   name_en TEXT NOT NULL,
-  category TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  category TEXT NOT NULL REFERENCES categories(slug) ON UPDATE CASCADE ON DELETE CASCADE,
   category_name_bn TEXT NOT NULL,
   short_desc_bn TEXT NOT NULL,
   full_desc_bn TEXT NOT NULL,

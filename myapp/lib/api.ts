@@ -281,7 +281,7 @@ export const api = {
   categories: {
     getAll: async (): Promise<Category[]> => {
       try {
-        const { data, error } = await supabase.from('categories').select('*');
+        const { data, error } = await supabase.from('categories').select('*').order('id', { ascending: true });
         if (!error && data && data.length > 0) {
           return data.map((c) => ({
             id: c.id,
@@ -345,7 +345,7 @@ export const api = {
       return res || { success: false };
     },
 
-    update: async (id: string, updates: Partial<Category>): Promise<{ success: boolean; data?: Category }> => {
+    update: async (id: string, updates: Partial<Category>): Promise<{ success: boolean; data?: Category; error?: string }> => {
       try {
         const payload: any = {};
         if (updates.slug !== undefined) payload.slug = updates.slug;
@@ -378,8 +378,15 @@ export const api = {
             },
           };
         }
-        if (error) console.error('Supabase category update error:', error.message);
-      } catch (err) {
+        if (error) {
+          console.error('Supabase category update error:', error.message);
+          const res = await fetchJson<{ success: boolean; data: Category }>(`${API_BASE_URL}/categories/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(updates),
+          });
+          return res || { success: false, error: error.message };
+        }
+      } catch (err: any) {
         console.error('Supabase category update exception:', err);
       }
 
