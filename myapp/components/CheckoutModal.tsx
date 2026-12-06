@@ -103,6 +103,9 @@ export default function CheckoutModal() {
 
     clearCart();
     setCompletedOrder(newOrder);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('gb:order-completed'));
+    }
     setIsSubmitting(false);
     setIsCheckoutOpen(false);
   };

@@ -448,38 +448,75 @@ export const api = {
 
     create: async (order: OrderDetails) => {
       try {
-        await supabase.from('orders').insert({
-          order_id: order.orderId,
-          customer_name: order.customerName,
-          phone: order.phone,
-          email: order.email,
-          address: order.address,
-          city: order.city,
-          delivery_method: order.deliveryMethod,
-          payment_method: order.paymentMethod,
-          items: order.items,
-          subtotal: order.subtotal,
-          delivery_fee: order.deliveryFee,
-          discount: order.discount,
-          total: order.total,
-          status: order.status || 'Pending',
-          order_date: order.orderDate,
-          notes: order.notes,
-        });
+        const { data, error } = await supabase
+          .from('orders')
+          .insert({
+            order_id: order.orderId,
+            customer_name: order.customerName,
+            phone: order.phone,
+            email: order.email,
+            address: order.address,
+            city: order.city,
+            delivery_method: order.deliveryMethod,
+            payment_method: order.paymentMethod,
+            items: order.items,
+            subtotal: order.subtotal,
+            delivery_fee: order.deliveryFee,
+            discount: order.discount,
+            total: order.total,
+            status: order.status || 'Pending',
+            order_date: order.orderDate,
+            notes: order.notes,
+          })
+          .select()
+          .single();
 
-        // Upsert customer in DB
-        await supabase.from('customers').upsert({
-          id: `cust-${order.phone.replace(/\D/g, '')}`,
-          name: order.customerName,
-          phone: order.phone,
-          email: order.email || 'N/A',
-          city: order.city,
-          address: order.address,
-          total_orders: 1,
-          total_spent: order.total,
-          last_order_date: order.orderDate,
-        }, { onConflict: 'phone' });
-      } catch { }
+        if (!error && data) {
+          // Reduce stock_count and update in_stock for each ordered item
+          for (const item of order.items || []) {
+            const prodId = item?.product?.id;
+            const qty = Math.max(1, Number(item?.quantity) || 1);
+            if (!prodId) continue;
+
+            const { data: prodRow } = await supabase
+              .from('products')
+              .select('id, stock_count')
+              .eq('id', prodId)
+              .maybeSingle();
+
+            if (prodRow) {
+              const currentStock = Number(prodRow.stock_count ?? 0);
+              const nextStock = Math.max(0, currentStock - qty);
+              await supabase
+                .from('products')
+                .update({
+                  stock_count: nextStock,
+                  in_stock: nextStock > 0,
+                  updated_at: new Date().toISOString(),
+                })
+                .eq('id', prodId);
+            }
+          }
+
+          // Upsert customer in DB
+          await supabase.from('customers').upsert({
+            id: `cust-${order.phone.replace(/\D/g, '')}`,
+            name: order.customerName,
+            phone: order.phone,
+            email: order.email || 'N/A',
+            city: order.city,
+            address: order.address,
+            total_orders: 1,
+            total_spent: order.total,
+            last_order_date: order.orderDate,
+          }, { onConflict: 'phone' });
+
+          return { success: true, data: order };
+        }
+        if (error) console.error('Supabase order create error:', error.message);
+      } catch (err) {
+        console.error('Supabase order create exception:', err);
+      }
 
       return await fetchJson<{ success: boolean; data: OrderDetails }>(`${API_BASE_URL}/orders`, {
         method: 'POST',
@@ -489,7 +526,58 @@ export const api = {
 
     updateStatus: async (orderId: string, status: OrderDetails['status']) => {
       try {
-        await supabase.from('orders').update({ status }).eq('order_id', orderId);
+        const { data: existingOrder } = await supabase
+          .from('orders')
+          .select('status, items')
+          .eq('order_id', orderId)
+          .maybeSingle();
+
+        const { data, error } = await supabase
+          .from('orders')
+          .update({ status })
+          .eq('order_id', orderId)
+          .select()
+          .single();
+
+        if (!error && data) {
+          const prevStatus = existingOrder?.status;
+          const items = Array.isArray(existingOrder?.items) ? existingOrder.items : [];
+          // Restore stock when transitioning to Cancelled; re-deduct if reactivated from Cancelled
+          const deltaSign =
+            prevStatus !== 'Cancelled' && status === 'Cancelled'
+              ? 1
+              : prevStatus === 'Cancelled' && status !== 'Cancelled'
+              ? -1
+              : 0;
+
+          if (deltaSign !== 0) {
+            for (const item of items) {
+              const prodId = item?.product?.id;
+              const qty = Math.max(1, Number(item?.quantity) || 1);
+              if (!prodId) continue;
+
+              const { data: prodRow } = await supabase
+                .from('products')
+                .select('id, stock_count')
+                .eq('id', prodId)
+                .maybeSingle();
+
+              if (prodRow) {
+                const nextStock = Math.max(0, Number(prodRow.stock_count ?? 0) + deltaSign * qty);
+                await supabase
+                  .from('products')
+                  .update({
+                    stock_count: nextStock,
+                    in_stock: nextStock > 0,
+                    updated_at: new Date().toISOString(),
+                  })
+                  .eq('id', prodId);
+              }
+            }
+          }
+
+          return { success: true, data };
+        }
       } catch { }
 
       return await fetchJson<{ success: boolean; data: OrderDetails }>(`${API_BASE_URL}/orders/${orderId}/status`, {

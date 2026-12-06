@@ -325,6 +325,31 @@ class SupabaseDatabase {
         return null;
       }
 
+      // Reduce stock for each ordered item
+      for (const item of order.items || []) {
+        const prodId = item?.product?.id;
+        const qty = Math.max(1, Number(item?.quantity) || 1);
+        if (!prodId) continue;
+
+        const { data: prodRow } = await supabase
+          .from('products')
+          .select('id, stock_count')
+          .eq('id', prodId)
+          .maybeSingle();
+
+        if (prodRow) {
+          const nextStock = Math.max(0, Number(prodRow.stock_count ?? 0) - qty);
+          await supabase
+            .from('products')
+            .update({
+              stock_count: nextStock,
+              in_stock: nextStock > 0,
+              updated_at: new Date().toISOString(),
+            })
+            .eq('id', prodId);
+        }
+      }
+
       // Upsert customer automatically
       await supabase.from('customers').upsert({
         id: `cust-${order.phone.replace(/\D/g, '')}`,
@@ -342,11 +367,53 @@ class SupabaseDatabase {
     },
 
     updateStatus: async (orderId: string, status: OrderDetails['status']): Promise<OrderDetails | null> => {
+      const { data: existingOrder } = await supabase
+        .from('orders')
+        .select('status, items')
+        .eq('order_id', orderId)
+        .maybeSingle();
+
       const { data, error } = await supabase.from('orders').update({ status }).eq('order_id', orderId).select().single();
       if (error) {
         console.error('Error updating order status in DB:', error.message);
         return null;
       }
+
+      const prevStatus = existingOrder?.status;
+      const items = Array.isArray(existingOrder?.items) ? existingOrder.items : [];
+      const deltaSign =
+        prevStatus !== 'Cancelled' && status === 'Cancelled'
+          ? 1
+          : prevStatus === 'Cancelled' && status !== 'Cancelled'
+          ? -1
+          : 0;
+
+      if (deltaSign !== 0) {
+        for (const item of items) {
+          const prodId = item?.product?.id;
+          const qty = Math.max(1, Number(item?.quantity) || 1);
+          if (!prodId) continue;
+
+          const { data: prodRow } = await supabase
+            .from('products')
+            .select('id, stock_count')
+            .eq('id', prodId)
+            .maybeSingle();
+
+          if (prodRow) {
+            const nextStock = Math.max(0, Number(prodRow.stock_count ?? 0) + deltaSign * qty);
+            await supabase
+              .from('products')
+              .update({
+                stock_count: nextStock,
+                in_stock: nextStock > 0,
+                updated_at: new Date().toISOString(),
+              })
+              .eq('id', prodId);
+          }
+        }
+      }
+
       return mapOrder(data);
     },
 

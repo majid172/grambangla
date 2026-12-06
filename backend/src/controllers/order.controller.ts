@@ -73,15 +73,22 @@ export const createOrder = async (req: Request, res: Response) => {
     const orderItems: any[] = [];
 
     for (const item of items) {
-      const product = allProducts.find((p) => p.id === item.productId || p.slug === item.productId);
+      const lookupId = item.productId || item.product?.id || item.product?.slug;
+      const product = allProducts.find((p) => p.id === lookupId || p.slug === lookupId);
       if (!product) {
         return res.status(404).json({
           success: false,
-          message: `Product not found: ${item.productId}`,
+          message: `Product not found: ${lookupId}`,
         });
       }
 
       const qty = Math.max(1, Number(item.quantity) || 1);
+      if (!product.inStock || product.stockCount < qty) {
+        return res.status(400).json({
+          success: false,
+          message: `দুঃখিত, "${product.nameBn}" পর্যাপ্ত স্টকে নেই (উপলব্ধ: ${product.stockCount}টি)`,
+        });
+      }
       subtotal += product.price * qty;
       orderItems.push({
         product,

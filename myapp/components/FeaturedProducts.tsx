@@ -26,15 +26,25 @@ export default function FeaturedProducts({ selectedCategory, onSelectCategory }:
 
   useEffect(() => {
     let isMounted = true;
-    Promise.all([api.products.getAll(), api.categories.getAll()]).then(([prods, cats]) => {
-      if (isMounted) {
-        setProducts(prods);
-        setCategories(cats);
-        setLoading(false);
-      }
-    });
+    const loadData = () => {
+      Promise.all([api.products.getAll(), api.categories.getAll()]).then(([prods, cats]) => {
+        if (isMounted) {
+          setProducts(prods);
+          setCategories(cats);
+          setLoading(false);
+        }
+      });
+    };
+    loadData();
+
+    const handleOrderCompleted = () => {
+      loadData();
+    };
+    window.addEventListener('gb:order-completed', handleOrderCompleted);
+
     return () => {
       isMounted = false;
+      window.removeEventListener('gb:order-completed', handleOrderCompleted);
     };
   }, []);
 

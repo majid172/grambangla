@@ -96,6 +96,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
 
   const addToCart = (product: Product, quantity = 1) => {
+    const availableStock = Number(product.stockCount ?? 0);
+    if (!product.inStock || availableStock <= 0) {
+      showToast(`দুঃখিত, "${product.nameBn}" বর্তমানে স্টকে নেই!`);
+      return;
+    }
+
+    const existing = cart.find((item) => item.product.id === product.id);
+    const currentQty = existing ? existing.quantity : 0;
+    const desiredQty = currentQty + quantity;
+    if (desiredQty > availableStock) {
+      showToast(`সর্বোচ্চ ${availableStock}টি "${product.nameBn}" স্টকে রয়েছে!`);
+      if (currentQty >= availableStock) return;
+    }
+
     triggerTopProgress(400);
     // Meta Pixel Event
     trackAddToCart({
@@ -107,15 +121,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     });
 
     setCart((prev) => {
-      const existing = prev.find((item) => item.product.id === product.id);
-      if (existing) {
+      const ex = prev.find((item) => item.product.id === product.id);
+      if (ex) {
+        const capped = Math.min(availableStock, ex.quantity + quantity);
         return prev.map((item) =>
           item.product.id === product.id
-            ? { ...item, quantity: item.quantity + quantity }
+            ? { ...item, quantity: capped }
             : item
         );
       }
-      return [...prev, { product, quantity }];
+      return [...prev, { product, quantity: Math.min(availableStock, quantity) }];
     });
     showToast(`"${product.nameBn}" কার্টে যুক্ত করা হয়েছে!`);
   };
@@ -133,9 +148,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     setCart((prev) =>
-      prev.map((item) =>
-        item.product.id === productId ? { ...item, quantity } : item
-      )
+      prev.map((item) => {
+        if (item.product.id !== productId) return item;
+        const maxStock = Number(item.product.stockCount ?? 0);
+        if (maxStock > 0 && quantity > maxStock) {
+          showToast(`সর্বোচ্চ ${maxStock}টি স্টকে রয়েছে!`);
+          return { ...item, quantity: maxStock };
+        }
+        return { ...item, quantity };
+      })
     );
   };
 

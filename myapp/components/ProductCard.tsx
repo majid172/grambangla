@@ -38,6 +38,7 @@ export default function ProductCard({ product }: ProductCardProps) {
     setIsCheckoutOpen(true);
   };
 
+  const isOutOfStock = !product.inStock || (product.stockCount ?? 0) <= 0;
   const savings = product.originalPrice ? product.originalPrice - product.price : 0;
 
   return (
@@ -152,19 +153,28 @@ export default function ProductCard({ product }: ProductCardProps) {
                 </span>
               )}
             </div>
-            <span className="text-[11px] text-emerald-800 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
-              স্টকে আছে
-            </span>
+            {isOutOfStock ? (
+              <span className="text-[11px] text-rose-700 font-bold bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
+                স্টক শেষ
+              </span>
+            ) : (
+              <span className="text-[11px] text-emerald-800 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
+                স্টকে আছে ({product.stockCount}টি)
+              </span>
+            )}
           </div>
 
           {/* Action Buttons: Add to Cart & Quick Order */}
           <div className="grid grid-cols-2 gap-2">
             <button
               onClick={() => addToCart(product, 1)}
-              className={`h-9 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all border cursor-pointer ${
-                inCartQuantity > 0
-                  ? 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100 shadow-2xs'
-                  : 'bg-white hover:bg-gray-50 text-[#244C32] border-gray-300 hover:border-gray-400 shadow-2xs active:bg-gray-100'
+              disabled={isOutOfStock}
+              className={`h-9 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all border ${
+                isOutOfStock
+                  ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
+                  : inCartQuantity > 0
+                  ? 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100 shadow-2xs cursor-pointer'
+                  : 'bg-white hover:bg-gray-50 text-[#244C32] border-gray-300 hover:border-gray-400 shadow-2xs active:bg-gray-100 cursor-pointer'
               }`}
             >
               {inCartQuantity > 0 ? (
@@ -182,10 +192,15 @@ export default function ProductCard({ product }: ProductCardProps) {
 
             <button
               onClick={handleQuickBuy}
-              className="h-9 px-2 bg-[#244C32] hover:bg-[#1B3B26] active:bg-[#142C1D] text-white border border-[#1B3B26] rounded-lg text-xs font-bold flex items-center justify-center gap-1 shadow-2xs hover:shadow-xs active:scale-[0.98] transition-all cursor-pointer"
+              disabled={isOutOfStock}
+              className={`h-9 px-2 border rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition-all ${
+                isOutOfStock
+                  ? 'bg-gray-200 text-gray-400 border-gray-200 cursor-not-allowed'
+                  : 'bg-[#244C32] hover:bg-[#1B3B26] active:bg-[#142C1D] text-white border-[#1B3B26] shadow-2xs hover:shadow-xs active:scale-[0.98] cursor-pointer'
+              }`}
             >
-              <span>সরাসরি কিনুন</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#E5B83F]" />
+              <span>{isOutOfStock ? 'স্টক নেই' : 'সরাসরি কিনুন'}</span>
+              {!isOutOfStock && <ArrowRight className="w-3.5 h-3.5 text-[#E5B83F]" />}
             </button>
           </div>
 
