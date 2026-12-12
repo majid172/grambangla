@@ -192,6 +192,8 @@ CREATE POLICY "Public Delete Product Images" ON storage.objects
 -- =========================================================================
 -- INITIAL SEED DATA
 -- =========================================================================
+-- Seed catalog and store configuration only. Orders, customers, contact
+-- messages, and newsletter subscribers are created from real user activity.
 
 -- Insert Categories
 INSERT INTO categories (id, slug, name_bn, name_en, image, item_count, description_bn, tagline)
@@ -226,7 +228,5 @@ ON CONFLICT (code) DO NOTHING;
 -- Insert Default Settings
 INSERT INTO store_settings (id, store_name, hotline, whatsapp, email, address, delivery_dhaka, delivery_outside, free_shipping_threshold, meta_pixel_id, is_store_open, announcement_text)
 VALUES
-  (1, 'Broccoli', '01700-123456', '01700-123456', 'support@broccoli.com', 'হাউজ #৪২, রোড #১১, ধানমন্ডি, ঢাকা - ১২০৯', 70, 130, 2000, '', true, 'শীতের সেরা অফার: খেজুরের খাঁটি নলেন গুড় ও সিরাজগঞ্জের সরিষার তেলে আকর্ষণীয় ছাড়!')
-ON CONFLICT (id) DO UPDATE SET
-  hotline = EXCLUDED.hotline,
-  whatsapp = EXCLUDED.whatsapp;
+  (1, 'Broccoli', '01312617206', '01312617206', 'info@broccoli.com', 'ঢাকা, বাংলাদেশ', 70, 130, 2000, '', true, '')
+ON CONFLICT (id) DO NOTHING;
