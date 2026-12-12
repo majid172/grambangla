@@ -29,7 +29,7 @@ export default function Newsletter() {
   };
 
   return (
-    <section className="py-16 bg-[#244C32] text-white relative overflow-hidden">
+    <section className="py-12 sm:py-14 lg:py-16 bg-[#244C32] text-white relative overflow-hidden">
       {/* Decorative Blur Circles */}
       <div className="absolute top-0 right-1/4 w-80 h-80 bg-[#E5B83F]/10 rounded-full blur-3xl pointer-events-none"></div>
 

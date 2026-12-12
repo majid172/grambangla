@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Mobile preview</title>
+    <style>
+      html, body { margin: 0; background: #101314; }
+      .wrap { display: flex; gap: 16px; justify-content: center; padding: 8px; }
+      iframe { width: 375px; height: 812px; border: 0; display: block; background: #fff; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <iframe id="phone" src="/"></iframe>
+    </div>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const frame = document.getElementById('phone');
+      if (params.get('route')) frame.src = params.get('route');
+      if (params.get('h')) frame.style.height = params.get('h') + 'px';
+    </script>
+  </body>
+</html>

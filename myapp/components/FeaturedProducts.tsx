@@ -75,11 +75,11 @@ export default function FeaturedProducts({ selectedCategory, onSelectCategory }:
   }, [selectedCategory, searchQuery, sortBy, products]);
 
   return (
-    <section id="shop" className="py-20 bg-[#FAF8F0]">
+    <section id="shop" className="py-12 sm:py-16 lg:py-20 bg-[#FAF8F0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Section Heading & Support Callout */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-6 sm:mb-8 lg:mb-10">
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#244C32] bg-[#244C32]/10 px-3.5 py-1 rounded-full mb-3">
               <Sparkles className="w-3.5 h-3.5 text-[#E5B83F]" />
@@ -176,7 +176,7 @@ export default function FeaturedProducts({ selectedCategory, onSelectCategory }:
 
         {/* Product Cards Grid */}
         {filteredProducts.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
             {filteredProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}

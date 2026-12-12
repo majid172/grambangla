@@ -13,6 +13,7 @@ import Testimonials from '@/components/Testimonials';
 import Newsletter from '@/components/Newsletter';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
+import MobileBottomNav from '@/components/MobileBottomNav';
 import Toast from '@/components/Toast';
 import CartDrawer from '@/components/CartDrawer';
 import WishlistDrawer from '@/components/WishlistDrawer';
@@ -67,6 +68,7 @@ function MainShopApp() {
       <Footer />
 
       {/* Floating Interactive Elements */}
+      <MobileBottomNav />
       <WhatsAppButton />
       <Toast />
 

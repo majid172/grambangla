@@ -42,12 +42,12 @@ export default function ProductionProcess() {
   ];
 
   return (
-    <section className="py-20 bg-gradient-to-b from-[#FAF8F0] via-[#F5F1E4] to-[#FAF8F0] border-y border-[#244C32]/10 relative overflow-hidden">
+    <section className="py-12 sm:py-16 lg:py-20 bg-gradient-to-b from-[#FAF8F0] via-[#F5F1E4] to-[#FAF8F0] border-y border-[#244C32]/10 relative overflow-hidden">
       {/* Decorative Rural Silhouette Accents */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
+        <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-12 lg:mb-16">
           <div className="inline-flex items-center gap-2 bg-[#244C32]/10 text-[#244C32] px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
             <Sparkles className="w-3.5 h-3.5 text-[#E5B83F]" />
             <span>আমাদের সনাতন ঐতিহ্য ও সততা</span>

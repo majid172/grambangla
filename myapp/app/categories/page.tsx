@@ -10,6 +10,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ProductCard from '@/components/ProductCard';
 import WhatsAppButton from '@/components/WhatsAppButton';
+import MobileBottomNav from '@/components/MobileBottomNav';
 import Toast from '@/components/Toast';
 import CartDrawer from '@/components/CartDrawer';
 import WishlistDrawer from '@/components/WishlistDrawer';
@@ -169,10 +170,10 @@ function CategoriesContent() {
                 className="scroll-mt-32 bg-white rounded-3xl p-6 sm:p-8 lg:p-10 border border-[#244C32]/10 shadow-xs hover:shadow-xl transition-all duration-300"
               >
                 {/* Category Header Row */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center border-b border-gray-100 pb-8 mb-8">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center border-b border-gray-100 pb-8 mb-8">
 
                   {/* Left: Category Image */}
-                  <div className="lg:col-span-4 relative h-60 sm:h-72 rounded-3xl overflow-hidden shadow-md group">
+                  <div className="md:col-span-4 relative h-60 sm:h-72 rounded-3xl overflow-hidden shadow-md group">
                     <img
                       src={cat.image}
                       alt={cat.nameBn}
@@ -195,7 +196,7 @@ function CategoriesContent() {
                   </div>
 
                   {/* Right: Heritage Story & Highlights */}
-                  <div className="lg:col-span-8 space-y-4">
+                  <div className="md:col-span-8 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <span className="text-xs font-bold text-[#8B6E1A] bg-[#E5B83F]/20 px-3 py-1 rounded-full uppercase tracking-wider inline-block mb-1">
@@ -253,7 +254,7 @@ function CategoriesContent() {
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                  <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
                     {catProducts.map((product) => (
                       <ProductCard key={product.id} product={product} />
                     ))}
@@ -293,6 +294,7 @@ function CategoriesContent() {
       </main>
 
       <Footer />
+      <MobileBottomNav />
       <WhatsAppButton />
       <Toast />
 

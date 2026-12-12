@@ -6,6 +6,7 @@ import { CartProvider } from '@/context/CartContext';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
+import MobileBottomNav from '@/components/MobileBottomNav';
 import Toast from '@/components/Toast';
 import CartDrawer from '@/components/CartDrawer';
 import WishlistDrawer from '@/components/WishlistDrawer';
@@ -221,11 +222,11 @@ function ContactContent() {
         </div>
 
         {/* Main Content: Form & Map Grid */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 lg:pt-16">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
 
             {/* Left: Contact Form (7 cols) */}
-            <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-10 border border-[#244C32]/10 shadow-xs">
+            <div className="md:col-span-7 bg-white rounded-3xl p-6 sm:p-10 border border-[#244C32]/10 shadow-xs">
               <div className="mb-6">
                 <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#244C32] bg-[#244C32]/10 px-3 py-1 rounded-full mb-2">
                   <Send className="w-3.5 h-3.5 text-[#E5B83F]" />
@@ -339,7 +340,7 @@ function ContactContent() {
             </div>
 
             {/* Right: Map & Office Info (5 cols) */}
-            <div className="lg:col-span-5 space-y-6">
+            <div className="md:col-span-5 space-y-6">
 
               {/* Map Container */}
               <div className="bg-white rounded-3xl p-5 border border-[#244C32]/10 shadow-xs space-y-3">
@@ -390,8 +391,8 @@ function ContactContent() {
         </div>
 
         {/* FAQ Accordion Section */}
-        <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-20">
-          <div className="text-center mb-10">
+        <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16">
+          <div className="text-center mb-8 sm:mb-10">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#244C32] bg-[#244C32]/10 px-3.5 py-1 rounded-full mb-2">
               <HelpCircle className="w-3.5 h-3.5 text-[#E5B83F]" />
               <span>সাধারণ প্রশ্নোত্তর</span>
@@ -434,6 +435,7 @@ function ContactContent() {
       </main>
 
       <Footer />
+      <MobileBottomNav />
       <WhatsAppButton />
       <Toast />
 

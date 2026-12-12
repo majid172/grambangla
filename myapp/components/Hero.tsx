@@ -14,20 +14,20 @@ import {
 export default function Hero() {
   const { settings } = useSettings();
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#FAF8F0] via-[#FAF7EE] to-[#F3EEE0] pt-6 pb-16 lg:pt-14 lg:pb-24 border-b border-[#244C32]/10">
+    <section className="relative overflow-hidden bg-gradient-to-b from-[#FAF8F0] via-[#FAF7EE] to-[#F3EEE0] pt-6 pb-16 md:pt-10 md:pb-20 lg:pt-14 lg:pb-24 border-b border-[#244C32]/10">
 
       {/* Subtle Warm Decorative Sunlight Radial */}
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[#E5B83F]/15 rounded-full blur-3xl pointer-events-none -mr-32 -mt-32"></div>
       <div className="absolute bottom-0 left-0 w-[450px] h-[450px] bg-[#244C32]/8 rounded-full blur-3xl pointer-events-none -ml-32 -mb-32"></div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8 lg:gap-14 items-center">
 
           {/* Left Column - Copy & Trust Elements */}
-          <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
+          <div className="md:col-span-7 space-y-6 text-center md:text-left">
 
             {/* Fresh Batch Ticker Badge */}
-            <div className="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2 bg-[#244C32]/10 border border-[#244C32]/20 text-[#244C32] px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-xs">
+            <div className="inline-flex flex-wrap items-center justify-center md:justify-start gap-2 bg-[#244C32]/10 border border-[#244C32]/20 text-[#244C32] px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-xs">
               <span className="flex items-center gap-1.5 text-emerald-800">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
                 আজকের তাজা ব্যাচ প্রস্তুত
@@ -37,7 +37,7 @@ export default function Hero() {
             </div>
 
             {/* Main Headline */}
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-[#244C32] tracking-tight leading-[1.25]">
+            <h1 className="text-3xl sm:text-4xl md:text-4xl lg:text-5xl xl:text-6xl font-black text-[#244C32] tracking-tight leading-[1.25]">
               প্রকৃতির বিশুদ্ধতা, <br className="hidden sm:inline" />
               <span className="relative inline-block text-[#252B25] mt-1">
                 আপনার পরিবারের জন্য
@@ -59,28 +59,28 @@ export default function Hero() {
             </h1>
 
             {/* Subheadline */}
-            <p className="text-base sm:text-lg md:text-xl text-gray-700 leading-relaxed max-w-2xl mx-auto lg:mx-0 font-normal">
+            <p className="text-base sm:text-lg md:text-xl text-gray-700 leading-relaxed max-w-2xl mx-auto md:mx-0 font-normal">
               সরিষার তেল, খাঁটি ঘি ও দেশীয় খাবারের আসল স্বাদ পৌঁছে দিচ্ছি আপনার ঘরে। কোনো হিটিং, কেমিক্যাল প্রিজারভেটিভ বা সয়াবিন মিশ্রণ ছাড়াই শতভাগ খাঁটি নিশ্চয়তা।
             </p>
 
             {/* Authentic Bangladeshi Trust Checklist */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs sm:text-sm font-bold text-[#244C32]">
-              <div className="bg-white/80 p-2.5 rounded-2xl border border-[#244C32]/10 flex items-center justify-center lg:justify-start gap-2 shadow-2xs">
+              <div className="bg-white/80 p-2.5 rounded-2xl border border-[#244C32]/10 flex items-center justify-center md:justify-start gap-2 shadow-2xs">
                 <CheckCircle className="w-4 h-4 text-[#E5B83F] shrink-0" />
                 <span>কাঠের ঘানিভাঙা তেল</span>
               </div>
-              <div className="bg-white/80 p-2.5 rounded-2xl border border-[#244C32]/10 flex items-center justify-center lg:justify-start gap-2 shadow-2xs">
+              <div className="bg-white/80 p-2.5 rounded-2xl border border-[#244C32]/10 flex items-center justify-center md:justify-start gap-2 shadow-2xs">
                 <CheckCircle className="w-4 h-4 text-[#E5B83F] shrink-0" />
                 <span>পাবনার খাঁটি গাওয়া ঘি</span>
               </div>
-              <div className="bg-white/80 p-2.5 rounded-2xl border border-[#244C32]/10 flex items-center justify-center lg:justify-start gap-2 shadow-2xs">
+              <div className="bg-white/80 p-2.5 rounded-2xl border border-[#244C32]/10 flex items-center justify-center md:justify-start gap-2 shadow-2xs">
                 <CheckCircle className="w-4 h-4 text-[#E5B83F] shrink-0" />
                 <span>সুন্দরবনের কাঁচা মধু</span>
               </div>
             </div>
 
             {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-3">
+            <div className="flex flex-col sm:flex-row items-center justify-center md:justify-start gap-4 pt-3">
               <a
                 href="#shop"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-[#244C32] hover:bg-[#1A3824] text-[#FAF8F0] px-8 py-4 rounded-2xl text-base font-extrabold shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-0.5"
@@ -100,7 +100,7 @@ export default function Hero() {
             </div>
 
             {/* Real Social Proof Avatar Stack */}
-            <div className="pt-4 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 text-xs text-gray-600">
+            <div className="pt-4 flex flex-col sm:flex-row items-center justify-center md:justify-start gap-4 text-xs text-gray-600">
               <div className="flex -space-x-2">
                 <img className="w-8 h-8 rounded-full border-2 border-white object-cover" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=80" alt="Customer" />
                 <img className="w-8 h-8 rounded-full border-2 border-white object-cover" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80" alt="Customer" />
@@ -115,15 +115,15 @@ export default function Hero() {
           </div>
 
           {/* Right Column - Authentic Product Visual Showcase */}
-          <div className="lg:col-span-5 relative">
-            <div className="relative mx-auto max-w-md lg:max-w-none">
+          <div className="md:col-span-5 relative">
+            <div className="relative mx-auto max-w-md md:max-w-none">
 
               {/* Warm Amber Backing */}
               <div className="absolute inset-0 bg-gradient-to-tr from-[#E5B83F]/30 via-[#244C32]/20 to-transparent rounded-3xl transform rotate-2 scale-103 filter blur-sm"></div>
 
               {/* Main Showcase Card */}
               <div className="relative bg-white p-3 sm:p-4 rounded-3xl shadow-2xl border border-[#244C32]/10 overflow-hidden">
-                <div className="relative h-80 sm:h-96 md:h-[430px] rounded-2xl overflow-hidden group">
+                <div className="relative h-80 sm:h-96 md:h-[340px] lg:h-[430px] rounded-2xl overflow-hidden group">
                   <img
                     src="https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=1200&q=85"
                     alt={`${settings.storeName || 'Broccoli'} খাঁটি সরিষার তেল ও প্রাকৃতিক ঐতিহ্য`}

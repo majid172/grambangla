@@ -10,17 +10,17 @@ export default function PromoBanner() {
   const { settings } = useSettings();
 
   return (
-    <section className="py-12 bg-[#FAF8F0]">
+    <section className="py-8 sm:py-10 lg:py-12 bg-[#FAF8F0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative rounded-3xl overflow-hidden shadow-2xl bg-gradient-to-r from-[#244C32] via-[#1A3824] to-[#2E5F3F] text-white p-8 sm:p-12 border-2 border-[#E5B83F]/40">
+        <div className="relative rounded-3xl overflow-hidden shadow-2xl bg-gradient-to-r from-[#244C32] via-[#1A3824] to-[#2E5F3F] text-white p-6 sm:p-10 lg:p-12 border-2 border-[#E5B83F]/40">
 
           {/* Background Pattern */}
           <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#E5B83F_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none"></div>
 
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
 
             {/* Left Texts */}
-            <div className="lg:col-span-8 space-y-4 text-center lg:text-left">
+            <div className="md:col-span-8 space-y-4 text-center md:text-left">
               <div className="inline-flex items-center gap-2 bg-[#E5B83F] text-[#244C32] px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider shadow-md">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>সীমিত সময়ের স্পেশাল অফার</span>
@@ -35,7 +35,7 @@ export default function PromoBanner() {
               </p>
 
               {/* Coupon Copy Pill */}
-              <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+              <div className="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-3">
                 <div className="inline-flex items-center gap-2 bg-black/30 border border-[#E5B83F]/40 px-3.5 py-2 rounded-xl text-xs sm:text-sm">
                   <Tag className="w-4 h-4 text-[#E5B83F]" />
                   <span>কুপন কোড:</span>
@@ -54,7 +54,7 @@ export default function PromoBanner() {
             </div>
 
             {/* Right CTA */}
-            <div className="lg:col-span-4 flex flex-col items-center lg:items-end justify-center">
+            <div className="md:col-span-4 flex flex-col items-center md:items-end justify-center">
               <a
                 href="#shop"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-[#E5B83F] hover:bg-[#d6a82e] text-[#244C32] px-8 py-4 rounded-2xl font-black text-base shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105"

@@ -23,10 +23,10 @@ export default function WhatsAppButton() {
   };
 
   return (
-    <div className="fixed bottom-6 left-6 z-40">
+    <div className="fixed bottom-24 left-4 z-40 md:bottom-6 md:left-6">
       {/* Live Chat Popup */}
       {isOpen && (
-        <div className="mb-3 w-80 sm:w-88 bg-white rounded-2xl shadow-2xl border border-[#244C32]/10 overflow-hidden transform transition-all duration-300">
+        <div className="mb-3 w-[calc(100vw-2rem)] max-w-[22rem] bg-white rounded-2xl shadow-2xl border border-[#244C32]/10 overflow-hidden transform transition-all duration-300">
           <div className="bg-[#244C32] text-white p-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <BroccoliLogo className="w-11 h-11 ring-2 ring-[#E5B83F]/75 shadow-sm" />

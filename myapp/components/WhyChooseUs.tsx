@@ -49,11 +49,11 @@ export default function WhyChooseUs() {
   };
 
   return (
-    <section id="why-us" className="py-20 bg-[#F4F1E6] relative overflow-hidden">
+    <section id="why-us" className="py-12 sm:py-16 lg:py-20 bg-[#F4F1E6] relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
         {/* Section Heading */}
-        <div className="text-center max-w-3xl mx-auto mb-14">
+        <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-12 lg:mb-14">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#244C32] bg-[#244C32]/10 px-3 py-1 rounded-full mb-3">
             <Sparkles className="w-3.5 h-3.5 text-[#E5B83F]" />
             <span>আমাদের প্রতিশ্রুতি</span>

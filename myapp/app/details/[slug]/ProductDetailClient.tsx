@@ -10,6 +10,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ProductCard from '@/components/ProductCard';
 import WhatsAppButton from '@/components/WhatsAppButton';
+import MobileBottomNav from '@/components/MobileBottomNav';
 import Toast from '@/components/Toast';
 import CartDrawer from '@/components/CartDrawer';
 import WishlistDrawer from '@/components/WishlistDrawer';
@@ -138,12 +139,12 @@ function ProductDetailContent({ product, relatedProducts }: ProductDetailClientP
         {/* Product Details Section */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
           <div className="bg-white rounded-3xl p-6 sm:p-10 border border-[#244C32]/10 shadow-xs">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
 
               {/* Left Column: Image Gallery (5 cols) */}
-              <div className="lg:col-span-5 space-y-4">
+              <div className="md:col-span-5 space-y-4">
                 {/* Main Large Display Image */}
-                <div className="relative h-80 sm:h-[420px] rounded-3xl overflow-hidden bg-[#FAF7EE] border border-gray-100 shadow-inner group">
+                <div className="relative h-72 sm:h-96 md:h-80 lg:h-[420px] rounded-3xl overflow-hidden bg-[#FAF7EE] border border-gray-100 shadow-inner group">
                   <img
                     src={product.gallery[activeImageIdx] || product.image}
                     alt={product.nameBn}
@@ -214,7 +215,7 @@ function ProductDetailContent({ product, relatedProducts }: ProductDetailClientP
               </div>
 
               {/* Right Column: Product Information & Purchase Controls (7 cols) */}
-              <div className="lg:col-span-7 space-y-6">
+              <div className="md:col-span-7 space-y-6">
 
                 <div>
                   {/* Category & Rating */}
@@ -277,7 +278,7 @@ function ProductDetailContent({ product, relatedProducts }: ProductDetailClientP
                 <div className="pt-4 border-t border-gray-100 space-y-4">
 
                   {/* Quantity Selector */}
-                  <div className="flex items-center gap-4">
+                  <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                     <span className="text-xs sm:text-sm font-bold text-gray-700">পরিমাণ নির্বাচন:</span>
                     <div className="flex items-center border border-gray-300 rounded-xl bg-white overflow-hidden shadow-xs">
                       <button
@@ -520,7 +521,7 @@ function ProductDetailContent({ product, relatedProducts }: ProductDetailClientP
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
               {relatedProducts.map((relProduct) => (
                 <ProductCard key={relProduct.id} product={relProduct} />
               ))}
@@ -531,6 +532,7 @@ function ProductDetailContent({ product, relatedProducts }: ProductDetailClientP
       </main>
 
       <Footer />
+      <MobileBottomNav />
       <WhatsAppButton />
       <Toast />
 

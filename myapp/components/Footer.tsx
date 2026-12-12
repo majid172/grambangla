@@ -19,7 +19,7 @@ export default function Footer() {
   const { settings } = useSettings();
 
   return (
-    <footer className="bg-[#1A3824] text-[#FAF8F0] pt-16 pb-8 border-t-4 border-[#E5B83F]">
+    <footer className="bg-[#1A3824] text-[#FAF8F0] pt-16 pb-28 md:pb-8 border-t-4 border-[#E5B83F]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Main Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-white/10">

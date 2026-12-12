@@ -20,7 +20,7 @@ export default function CategorySection({ onSelectCategory, activeCategory }: Ca
   }, []);
 
   return (
-    <section id="categories" className="py-16 bg-[#FAF8F0]">
+    <section id="categories" className="py-10 sm:py-14 lg:py-16 bg-[#FAF8F0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
