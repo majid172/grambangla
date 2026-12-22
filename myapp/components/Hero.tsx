@@ -125,7 +125,7 @@ export default function Hero() {
               <div className="relative bg-white p-3 sm:p-4 rounded-3xl shadow-2xl border border-[#244C32]/10 overflow-hidden">
                 <div className="relative h-80 sm:h-96 md:h-[340px] lg:h-[430px] rounded-2xl overflow-hidden group">
                   <img
-                    src="https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=1200&q=85"
+                    src="{{'/home.jpg'}}"
                     alt={`${settings.storeName || 'Broccoli'} খাঁটি সরিষার তেল ও প্রাকৃতিক ঐতিহ্য`}
                     className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
                   />
